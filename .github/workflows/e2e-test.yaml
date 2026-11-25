@@ -2,8 +2,8 @@ name: "End-to-end Tests"
 on:
   workflow_dispatch:
   schedule:
-    - cron: 15 1 * * MON-FRI # v1, runs one hour before main
-    - cron: 15 2 * * MON-FRI # main
+    - cron: 15 20 * * MON-FRI # v1, runs one hour before main
+    - cron: 15 21 * * MON-FRI # main
 
 env:
   MVN_MULTI_THREADED_ARGS: --batch-mode --no-transfer-progress --fail-at-end --show-version --threads 1C
@@ -51,7 +51,7 @@ jobs:
 
       - name: "Setup java"
         if: steps.filter.outputs.run == 'true'
-        uses: actions/setup-java@v6.1.0
+        uses: actions/setup-java@v6.2.0
         with:
           distribution: "sapmachine"
           java-version: ${{ env.JAVA_VERSION }}
