@@ -24,7 +24,8 @@ public class AnthropicService {
   public Message sendMessage(@Nonnull final String userMessage) {
     return AiCoreAnthropicClient.forModel(CLAUDE_45_HAIKU)
         .messages()
-        .create(MessageCreateParams.builder()
+        .create(
+            MessageCreateParams.builder()
                 .model(CLAUDE_45_HAIKU.name())
                 .maxTokens(1000)
                 .addUserMessage(userMessage)
@@ -42,7 +43,8 @@ public class AnthropicService {
       @Nonnull final String userMessage) {
     return AiCoreAnthropicClient.forModel(CLAUDE_45_HAIKU)
         .messages()
-        .createStreaming(MessageCreateParams.builder()
+        .createStreaming(
+            MessageCreateParams.builder()
                 .model(CLAUDE_45_HAIKU.name())
                 .maxTokens(2000)
                 .addUserMessage(userMessage)
