@@ -2,10 +2,10 @@
 
 ##  Status
 
-- Status: `proposed` <!-- [draft | proposed | rejected | accepted | deprecated | superseded by ...] -->
+- Status: `accepted` (2026-11-26) <!-- [draft | proposed | rejected | accepted | deprecated | superseded by ...] -->
 - Contributors: Vladimir Aseev
 - Reviewers: Zhongpin Wang
-- Next expected status change date: 06.11.2026
+- Next expected status change date: N/A
 
 ##  Context
 Anthropic foundation models client will be implemented according to [008-anthropic-integration-approach.md](008-anthropic-foundation-models.md).

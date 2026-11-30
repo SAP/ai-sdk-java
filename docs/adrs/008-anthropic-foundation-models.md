@@ -2,10 +2,10 @@
 
 ##  Status
 
-- Status: `proposed` (2026-10-27) <!-- [draft | proposed | rejected | accepted | deprecated | superseded by ...] -->
+- Status: `accepted` (2026-11-26) <!-- [draft | proposed | rejected | accepted | deprecated | superseded by ...] -->
 - Contributors: Vladimir Aseev
 - Reviewers: Zhongpin Wang
-- Next expected status change date: 02.11.2026
+- Next expected status change date: N/A
 
 ##  Context
 AI SDK needs to provide users with direct access to Anthropic model classes. This document enumerates different implementation

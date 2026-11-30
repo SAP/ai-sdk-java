@@ -51,7 +51,6 @@ public class AnthropicController {
   @Nonnull
   ResponseEntity<ResponseBodyEmitter> sendMessageStreamResponse() {
     final var message = "Can you give me the first 100 numbers of the Fibonacci sequence?";
-    ;
     final var emitter = new ResponseBodyEmitter();
     send(emitter, "Model response:\n\n");
     final Runnable consumeStream =
@@ -59,23 +58,22 @@ public class AnthropicController {
           try (var stream = service.sendMessageStreamResponse(message)) {
             stream.stream()
                 .filter(RawMessageStreamEvent::isContentBlockDelta)
-                .forEach(
-                    deltaMessage -> {
-                      send(
-                          emitter,
-                          deltaMessage
-                              .asContentBlockDelta()
-                              .delta()
-                              .text()
-                              .orElseGet(() -> TextDelta.of(""))
-                              .text());
-                      try {
-                        Thread.sleep(
-                            20); // adding artificial slowdown to demonstrate api actually streams
-                      } catch (InterruptedException e) {
-                        throw new ClientException(e);
-                      }
-                    });
+                .forEach(deltaMessage -> {
+                  send(
+                      emitter,
+                      deltaMessage
+                          .asContentBlockDelta()
+                          .delta()
+                          .text()
+                          .orElseGet(() -> TextDelta.of(""))
+                          .text());
+                  try {
+                    Thread.sleep(
+                        20); // adding artificial slowdown to demonstrate api actually streams
+                  } catch (InterruptedException e) {
+                    throw new ClientException(e);
+                  }
+                });
           } finally {
             emitter.complete();
           }

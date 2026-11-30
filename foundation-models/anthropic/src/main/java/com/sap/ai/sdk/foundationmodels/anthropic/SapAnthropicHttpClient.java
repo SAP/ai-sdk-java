@@ -1,7 +1,6 @@
 package com.sap.ai.sdk.foundationmodels.anthropic;
 
 import com.anthropic.core.RequestOptions;
-import com.anthropic.core.http.Headers;
 import com.anthropic.core.http.HttpClient;
 import com.anthropic.core.http.HttpRequest;
 import com.anthropic.core.http.HttpResponse;
@@ -11,16 +10,8 @@ import com.sap.ai.sdk.core.common.ClientException;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpDestination;
 import com.sap.cloud.sdk.cloudplatform.thread.ThreadContextExecutors;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
-import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -29,10 +20,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.hc.core5.http.ClassicHttpRequest;
-import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
-import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 
 /**
@@ -45,8 +34,6 @@ import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
  */
 @Slf4j
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-@SuppressWarnings("PMD.CloseResource") // Apache HttpClient lifecycle is managed by Cloud SDK's
-// ApacheHttpClient5Cache
 class SapAnthropicHttpClient implements HttpClient {
 
   private static final String INVOKE_PATH = "invoke";
@@ -69,11 +56,11 @@ class SapAnthropicHttpClient implements HttpClient {
         final var apacheResponse = apacheClient.executeOpen(null, apacheRequest, null);
         final int statusCode = apacheResponse.getCode();
         if (statusCode >= 200 && statusCode < 300) {
-          return createStreamingResponse(apacheResponse);
+          return StreamingHttpResponse.fromApacheResponse(apacheResponse);
         }
-        return createBufferedResponse(apacheResponse);
+        return BufferedHttpResponse.fromApacheResponse(apacheResponse);
       } else {
-        return apacheClient.execute(apacheRequest, SapAnthropicHttpClient::createBufferedResponse);
+        return apacheClient.execute(apacheRequest, BufferedHttpResponse::fromApacheResponse);
       }
     } catch (final IOException e) {
       throw new ClientException("Anthropic HTTP request failed", e);
@@ -90,7 +77,7 @@ class SapAnthropicHttpClient implements HttpClient {
 
   @Override
   public void close() {
-    // Apache HttpClient lifecycle is managed by Cloud SDK's ApacheHttpClient5Cache
+    //
   }
 
   @Nonnull
@@ -153,125 +140,5 @@ class SapAnthropicHttpClient implements HttpClient {
     } catch (final IOException e) {
       throw new ClientException("Failed to transform Anthropic request body", e);
     }
-  }
-
-  @Nonnull
-  private static Headers extractResponseHeaders(@Nonnull final ClassicHttpResponse apacheResponse) {
-    final var builder = Headers.builder();
-    for (final var header : apacheResponse.getHeaders()) {
-      builder.put(header.getName(), header.getValue());
-    }
-    return builder.build();
-  }
-
-  @Nonnull
-  private static HttpResponse createStreamingResponse(
-      @Nonnull final ClassicHttpResponse apacheResponse) throws IOException {
-    final var statusCode = apacheResponse.getCode();
-    final var headers = extractResponseHeaders(apacheResponse);
-    final var rawStream =
-        apacheResponse.getEntity() != null
-            ? apacheResponse.getEntity().getContent()
-            : InputStream.nullInputStream();
-    final var rewritten = rewriteBedrockSseToAnthropicSse(rawStream);
-    return new StreamingHttpResponse(statusCode, headers, rewritten, apacheResponse);
-  }
-
-  /**
-   * SAP's Bedrock endpoint emits {@code data:} lines with no {@code event:} field. The Anthropic
-   * SDK's SSE parser requires {@code event:} lines and drops events without one. This method wraps
-   * the raw stream and injects {@code event: <type>} before each {@code data:} line, reading the
-   * type from the JSON payload.
-   */
-  @Nonnull
-  private static InputStream rewriteBedrockSseToAnthropicSse(@Nonnull final InputStream raw)
-      throws IOException {
-    final var piped = new PipedInputStream(8192);
-    final var out = new PipedOutputStream(piped);
-    final var writer = new PrintWriter(out, false, StandardCharsets.UTF_8);
-    final var reader = new BufferedReader(new InputStreamReader(raw, StandardCharsets.UTF_8));
-    final var mapper = JacksonConfiguration.getDefaultObjectMapper();
-
-    ThreadContextExecutors.getExecutor()
-        .execute(
-            () -> {
-              try (raw;
-                  out;
-                  writer;
-                  reader) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                  if (line.startsWith("data:")) {
-                    final var data = line.substring(5).stripLeading();
-                    if (!data.equals("[DONE]")) {
-                      try {
-                        final var node = mapper.readTree(data);
-                        final var type = node.path("type").asText(null);
-                        if (type != null) {
-                          writer.print("event: " + type + "\n");
-                        }
-                      } catch (final IOException ignored) {
-                        // non-JSON data line — emit as-is without event prefix
-                      }
-                    }
-                  }
-                  writer.print(line + "\n");
-                }
-                writer.flush();
-              } catch (final IOException e) {
-                log.debug("Error rewriting Bedrock SSE stream", e);
-              }
-            });
-
-    return piped;
-  }
-
-  @Nonnull
-  private static HttpResponse createBufferedResponse(
-      @Nonnull final ClassicHttpResponse apacheResponse) throws IOException {
-    try (apacheResponse) {
-      final int statusCode = apacheResponse.getCode();
-      final var headers = extractResponseHeaders(apacheResponse);
-      final var body =
-          apacheResponse.getEntity() != null
-              ? EntityUtils.toByteArray(apacheResponse.getEntity())
-              : new byte[0];
-      return new BufferedHttpResponse(statusCode, headers, body);
-    }
-  }
-
-  record StreamingHttpResponse(
-      int statusCode,
-      @Nonnull Headers headers,
-      @Nonnull InputStream body,
-      @Nonnull ClassicHttpResponse apacheResponse)
-      implements HttpResponse {
-
-    @Override
-    public void close() {
-      try {
-        body.close();
-      } catch (final IOException e) {
-        log.debug("Failed to close streaming response body", e);
-      }
-      try {
-        apacheResponse.close();
-      } catch (final IOException e) {
-        log.debug("Failed to close streaming response connection", e);
-      }
-    }
-  }
-
-  record BufferedHttpResponse(int statusCode, @Nonnull Headers headers, @Nonnull byte[] bodyBytes)
-      implements HttpResponse {
-
-    @Nonnull
-    @Override
-    public InputStream body() {
-      return new ByteArrayInputStream(bodyBytes);
-    }
-
-    @Override
-    public void close() {}
   }
 }
