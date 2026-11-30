@@ -17,7 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 
 @Slf4j
-@SuppressWarnings("PMD.CloseResource") // This class itself does not create closeable resources, only pipes existing
+@SuppressWarnings(
+    "PMD.CloseResource") // This class itself does not create closeable resources, only pipes
+// existing
 record StreamingHttpResponse(
     int statusCode,
     @Nonnull Headers headers,
