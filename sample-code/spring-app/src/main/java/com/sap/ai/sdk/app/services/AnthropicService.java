@@ -14,8 +14,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class AnthropicService {
 
-  private static final MessageCreateParams.Builder BASE_PARAMS =
-      MessageCreateParams.builder().model(CLAUDE_45_HAIKU.name()).maxTokens(1000);
+  private static final MessageCreateParams BASE_PARAMS =
+      MessageCreateParams.builder().model(CLAUDE_45_HAIKU.name()).maxTokens(1000).build();
 
   /**
    * Send message into a new chat to Anthropic assistant.
@@ -27,7 +27,7 @@ public class AnthropicService {
   public Message sendMessage(@Nonnull final String userMessage) {
     return AiCoreAnthropicClient.forModel(CLAUDE_45_HAIKU)
         .messages()
-        .create(BASE_PARAMS.addUserMessage(userMessage).build());
+        .create(BASE_PARAMS.toBuilder().addUserMessage(userMessage).build());
   }
 
   /**
@@ -41,6 +41,6 @@ public class AnthropicService {
       @Nonnull final String userMessage) {
     return AiCoreAnthropicClient.forModel(CLAUDE_45_HAIKU)
         .messages()
-        .createStreaming(BASE_PARAMS.addUserMessage(userMessage).build());
+        .createStreaming(BASE_PARAMS.toBuilder().addUserMessage(userMessage).build());
   }
 }
