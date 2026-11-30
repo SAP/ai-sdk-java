@@ -77,7 +77,7 @@ class SapAnthropicHttpClient implements HttpClient {
 
   @Override
   public void close() {
-    //
+    // apache client 5 is not closeable, nothing to close
   }
 
   @Nonnull
