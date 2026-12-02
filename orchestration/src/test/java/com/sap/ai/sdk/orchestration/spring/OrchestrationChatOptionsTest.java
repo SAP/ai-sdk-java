@@ -290,4 +290,25 @@ class OrchestrationChatOptionsTest {
     opts.withCallbacks(template);
     assertThat(template.getTools()).isEmpty();
   }
+
+  @Test
+  void testBuilderPromptTemplate() {
+    var template = com.sap.ai.sdk.orchestration.PromptTemplate.create("Hello {name}");
+    var built = baseOpts().mutate().promptTemplate(template).build();
+
+    assertThat(built.getPromptTemplate()).isSameAs(template);
+  }
+
+  @Test
+  void testBuilderPromptTemplateIsNullByDefault() {
+    assertThat(baseOpts().getPromptTemplate()).isNull();
+  }
+
+  @Test
+  void testBuilderPromptTemplatePreservedThroughMutate() {
+    var template = com.sap.ai.sdk.orchestration.PromptTemplate.create("Hello");
+    var opts = baseOpts().mutate().promptTemplate(template).build();
+
+    assertThat(opts.mutate().build().getPromptTemplate()).isSameAs(template);
+  }
 }

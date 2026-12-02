@@ -21,9 +21,11 @@ import static org.mockito.Mockito.times;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
+import com.sap.ai.sdk.orchestration.Message;
 import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
 import com.sap.ai.sdk.orchestration.OrchestrationClient;
 import com.sap.ai.sdk.orchestration.OrchestrationModuleConfig;
+import com.sap.ai.sdk.orchestration.PromptTemplate;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Cache;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
@@ -333,6 +335,58 @@ class OrchestrationChatModelTest {
       final String request = new String(requestInputStream.readAllBytes());
       verify(postRequestedFor(anyUrl()).withRequestBody(equalToJson(request)));
     }
+  }
+
+  @Test
+  void testLocalPromptTemplateInOptions() {
+    stubFor(
+        post(urlPathEqualTo("/v2/completion"))
+            .willReturn(
+                aResponse()
+                    .withBodyFile("templatingResponse.json")
+                    .withHeader("Content-Type", "application/json")));
+
+    var sdkTemplate =
+        PromptTemplate.create(
+                Message.system("You are a multi language translator"),
+                Message.user("Translate '{{ ?phrase }}' into {{ ?language }}"))
+            .withInputParameters(
+                Map.of("phrase", "Orchestration Service is working!", "language", "French"));
+
+    var options = defaultOptions.mutate().promptTemplate(sdkTemplate).build();
+    var result = client.call(new Prompt("ignored by template", options));
+
+    assertThat(result).isNotNull();
+    assertThat(result.getResult().getOutput().getText())
+        .isEqualTo("Le service d'orchestration fonctionne!");
+  }
+
+  @Test
+  void testPromptTemplateReferenceInOptions() {
+    stubFor(
+        post(urlPathEqualTo("/v2/completion"))
+            .willReturn(
+                aResponse()
+                    .withBodyFile("templateReferenceResponse.json")
+                    .withHeader("Content-Type", "application/json")));
+
+    var ref =
+        PromptTemplate.reference()
+            .byId("21cb1358-0bf1-4f43-870b-00f14d0f9f16")
+            .andInputParameters(
+                Map.of(
+                    "language",
+                    "Italian",
+                    "input",
+                    "Give me a short introduction of Cloud ERP systems."));
+
+    var options = defaultOptions.mutate().promptTemplate(ref).build();
+    var result = client.call(new Prompt("ignored by reference", options));
+
+    assertThat(result).isNotNull();
+    assertThat(result.getResult().getOutput().getText())
+        .isEqualTo(
+            "I sistemi ERP (Enterprise Resource Planning) basati su cloud sono soluzioni software che consentono alle aziende di gestire e integrare le loro operazioni aziendali principali attraverso una piattaforma centralizzata accessibile via internet. A differenza dei");
   }
 
   @Test

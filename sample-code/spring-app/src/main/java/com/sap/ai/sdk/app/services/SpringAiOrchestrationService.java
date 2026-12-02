@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sap.ai.sdk.orchestration.AzureContentFilter;
 import com.sap.ai.sdk.orchestration.AzureFilterThreshold;
 import com.sap.ai.sdk.orchestration.DpiMasking;
+import com.sap.ai.sdk.orchestration.Message;
 import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
 import com.sap.ai.sdk.orchestration.OrchestrationClientException;
 import com.sap.ai.sdk.orchestration.OrchestrationEmbeddingModel;
@@ -91,6 +92,38 @@ public class SpringAiOrchestrationService {
     val prompt = template.create(Map.of("input", "What is the capital of France?"), defaultOptions);
 
     return client.call(prompt);
+  }
+
+  /**
+   * Chat request using the SDK's LocalPromptTemplate with input parameters via Spring AI.
+   *
+   * @return the assistant response object.
+   */
+  @Nonnull
+  public ChatResponse templateWithInputParameters() {
+    val sdkTemplate =
+        com.sap.ai.sdk.orchestration.PromptTemplate.create(
+                Message.user("What is {{ ?adjective }} about {{ ?topic }}?"))
+            .withInputParameters(Map.of("adjective", "interesting", "topic", "Java"));
+
+    val options = defaultOptions.mutate().promptTemplate(sdkTemplate).build();
+    return client.call(new Prompt(List.of(), options));
+  }
+
+  /**
+   * Chat request using a stored PromptTemplateReference via Spring AI.
+   *
+   * @return the assistant response object.
+   */
+  @Nonnull
+  public ChatResponse templateReference() {
+    val ref =
+        com.sap.ai.sdk.orchestration.PromptTemplate.reference()
+            .byId("21cb1358-0bf1-4f43-870b-00f14d0f9f16")
+            .andInputParameters(Map.of("language", "Italian"));
+
+    val options = defaultOptions.mutate().promptTemplate(ref).build();
+    return client.call(new Prompt(List.of(), options));
   }
 
   /**
