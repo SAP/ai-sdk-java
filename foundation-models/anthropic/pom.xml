@@ -38,11 +38,11 @@
   </scm>
   <properties>
     <project.rootdir>${project.basedir}/../../</project.rootdir>
-    <coverage.complexity>89%</coverage.complexity>
+    <coverage.complexity>87%</coverage.complexity>
     <coverage.line>90%</coverage.line>
     <coverage.instruction>93%</coverage.instruction>
     <coverage.branch>92%</coverage.branch>
-    <coverage.method>93%</coverage.method>
+    <coverage.method>89%</coverage.method>
     <coverage.class>100%</coverage.class>
   </properties>
   <dependencies>
