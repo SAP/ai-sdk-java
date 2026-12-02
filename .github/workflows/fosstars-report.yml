@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [ v1, main ]
+        branch: [ test-bump-dependencies ]
     steps:
       - name: 'Checkout repository'
         uses: actions/checkout@v7
