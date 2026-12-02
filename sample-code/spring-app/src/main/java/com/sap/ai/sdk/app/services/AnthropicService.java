@@ -33,7 +33,7 @@ public class AnthropicService {
   }
 
   /**
-   * Asynchronous stream of an OpenAI chat request.
+   * Asynchronous stream of an Anthropic chat request.
    *
    * @param userMessage the message to send to the assistant.
    * @return the emitter that streams the assistant message response.
