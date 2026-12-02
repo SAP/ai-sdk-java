@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
  *         .build());
  * }</pre>
  *
- * @since 1.26.0
+ * @since 1.27.0
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class AiCoreAnthropicClient {

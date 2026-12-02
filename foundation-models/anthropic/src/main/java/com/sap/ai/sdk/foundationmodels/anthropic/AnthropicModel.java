@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
  *
  * @param name the name of the model.
  * @param version the version of the model (optional).
- * @since 1.26.0
+ * @since 1.27.0
  */
 public record AnthropicModel(@Nonnull String name, @Nullable String version) implements AiModel {
 
