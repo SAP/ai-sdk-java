@@ -50,7 +50,7 @@ public record AnthropicModel(@Nonnull String name, @Nullable String version) imp
 
   /** Anthropic Claude 4.8 Opus. */
   public static final AnthropicModel CLAUDE_48_OPUS =
-          new AnthropicModel("anthropic--claude-4.8-opus", null);
+      new AnthropicModel("anthropic--claude-4.8-opus", null);
 
   /**
    * Create a new instance of AnthropicModel with the provided version.
