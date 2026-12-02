@@ -202,7 +202,8 @@ class ScenarioTest {
   }
 
   @Test
-  @DisplayName("Declared Anthropic models must be superset of our AI Core account's available Anthropic models")
+  @DisplayName(
+      "Declared Anthropic models must be superset of our AI Core account's available Anthropic models")
   @SneakyThrows
   void anthropicModelAvailability() {
 
@@ -212,13 +213,13 @@ class ScenarioTest {
     val internalOnlyModels = Set.of("sap-rpt-1.1-preview", "sap-rpt-ts", "sap-rpt-decisions");
 
     val availableAnthropicModels =
-            aiModelList.stream()
-                    .filter(model -> model.getModel().contains("anthropic"))
-                    .filter(model -> !internalOnlyModels.contains(model.getModel()))
-                    .collect(
-                            () -> new HashMap<String, Boolean>(),
-                            (list, model) -> list.put(model.getModel(), isDeprecated(model)),
-                            HashMap::putAll);
+        aiModelList.stream()
+            .filter(model -> model.getModel().contains("anthropic"))
+            .filter(model -> !internalOnlyModels.contains(model.getModel()))
+            .collect(
+                () -> new HashMap<String, Boolean>(),
+                (list, model) -> list.put(model.getModel(), isDeprecated(model)),
+                HashMap::putAll);
 
     // Gather our declared Anthropic models
     Field[] declaredFields = AnthropicModel.class.getFields();
@@ -228,7 +229,7 @@ class ScenarioTest {
     for (Field field : declaredFields) {
       if (field.getType().equals(AnthropicModel.class)) {
         declaredAnthropicModelList.put(
-                ((AnthropicModel) field.get(null)).name(), field.isAnnotationPresent(Deprecated.class));
+            ((AnthropicModel) field.get(null)).name(), field.isAnnotationPresent(Deprecated.class));
       }
     }
 
@@ -239,11 +240,11 @@ class ScenarioTest {
     for (val model : availableAnthropicModels.entrySet()) {
       Boolean declaredDeprecated = declaredAnthropicModelList.get(model.getKey());
       softly
-              .assertThat(declaredDeprecated)
-              .withFailMessage(
-                      "%s is deprecated:%s on AI Core but deprecated:%s in AI SDK",
-                      model.getKey(), model.getValue(), declaredDeprecated)
-              .isEqualTo(model.getValue());
+          .assertThat(declaredDeprecated)
+          .withFailMessage(
+              "%s is deprecated:%s on AI Core but deprecated:%s in AI SDK",
+              model.getKey(), model.getValue(), declaredDeprecated)
+          .isEqualTo(model.getValue());
     }
     softly.assertAll();
   }
