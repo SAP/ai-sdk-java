@@ -53,6 +53,20 @@ class SpringAiOrchestrationTest {
   }
 
   @Test
+  void testTemplateWithInputParameters() {
+    ChatResponse response = service.templateWithInputParameters();
+    assertThat(response).isNotNull();
+    assertThat(response.getResult().getOutput().getText()).isNotEmpty();
+  }
+
+  @Test
+  void testTemplateReference() {
+    ChatResponse response = service.templateReference();
+    assertThat(response).isNotNull();
+    assertThat(response.getResult().getOutput().getText()).isNotEmpty();
+  }
+
+  @Test
   void testMasking() {
     ChatResponse response = service.masking();
     assertThat(response).isNotNull();

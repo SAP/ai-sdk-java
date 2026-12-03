@@ -60,6 +60,32 @@ class SpringAiOrchestrationController {
     return response.getResult().getOutput().getText();
   }
 
+  @GetMapping("/templateWithInputParameters")
+  Object templateWithInputParameters(
+      @Nullable @RequestParam(value = "format", required = false) final String format) {
+    val response = service.templateWithInputParameters();
+
+    if ("json".equals(format)) {
+      return ((OrchestrationSpringChatResponse) response)
+          .getOrchestrationResponse()
+          .getOriginalResponse();
+    }
+    return response.getResult().getOutput().getText();
+  }
+
+  @GetMapping("/templateReference")
+  Object templateReference(
+      @Nullable @RequestParam(value = "format", required = false) final String format) {
+    val response = service.templateReference();
+
+    if ("json".equals(format)) {
+      return ((OrchestrationSpringChatResponse) response)
+          .getOrchestrationResponse()
+          .getOriginalResponse();
+    }
+    return response.getResult().getOutput().getText();
+  }
+
   @GetMapping("/inputFiltering/{policy}")
   @Nonnull
   Object inputFiltering(
