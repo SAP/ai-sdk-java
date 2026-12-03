@@ -26,6 +26,7 @@ import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
 import com.sap.ai.sdk.orchestration.OrchestrationClient;
 import com.sap.ai.sdk.orchestration.OrchestrationModuleConfig;
 import com.sap.ai.sdk.orchestration.PromptTemplate;
+import com.sap.ai.sdk.orchestration.ResponseJsonSchema;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Cache;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
@@ -346,12 +347,14 @@ class OrchestrationChatModelTest {
                     .withBodyFile("templatingResponse.json")
                     .withHeader("Content-Type", "application/json")));
 
+    var schema = ResponseJsonSchema.fromType(Translation.class);
     var sdkTemplate =
         PromptTemplate.create(
                 Message.system("You are a multi language translator"),
                 Message.user("Translate '{{ ?phrase }}' into {{ ?language }}"))
             .withInputParameters(
-                Map.of("phrase", "Orchestration Service is working!", "language", "French"));
+                Map.of("phrase", "Orchestration Service is working!", "language", "French"))
+            .withJsonSchemaResponse(schema);
 
     var options = defaultOptions.mutate().promptTemplate(sdkTemplate).build();
     var result = client.call(new Prompt("ignored by template", options));
@@ -372,7 +375,9 @@ class OrchestrationChatModelTest {
 
     var ref =
         PromptTemplate.reference()
-            .byId("21cb1358-0bf1-4f43-870b-00f14d0f9f16")
+            .byScenario("test")
+            .name("test")
+            .version("0.0.1")
             .andInputParameters(
                 Map.of(
                     "language",
