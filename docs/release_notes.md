@@ -15,6 +15,7 @@
 ### ✨ New Functionality
 
 - [Orchestration] Added new models `SAP_ABAP_2` and `QWEN_3_8_FLASH` to `OrchestrationAiModel`.
+- [Orchestration] The Spring AI integration now supports SDK prompt templates via `OrchestrationChatOptions.mutate().promptTemplate(...)`, accepting both a local `PromptTemplate` (with input parameters, defaults, and JSON schema response) and a `PromptTemplate.reference()` to a template stored in the prompt registry.
 
 ### 📈 Improvements
 
