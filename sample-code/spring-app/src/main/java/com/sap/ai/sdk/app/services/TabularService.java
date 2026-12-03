@@ -245,7 +245,7 @@ public class TabularService {
   public static class PredictionService {
 
     /**
-     * Run a prediction using a running tabular-ai-orchestration deployment.
+     * Run a prediction using a running tabular-orchestration deployment.
      *
      * @return The prediction response.
      */

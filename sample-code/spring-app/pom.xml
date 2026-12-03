@@ -141,7 +141,7 @@
     </dependency>
     <dependency>
       <groupId>com.sap.ai.sdk</groupId>
-      <artifactId>tabular-ai-orchestration</artifactId>
+      <artifactId>tabular-orchestration</artifactId>
     </dependency>
     <dependency>
       <groupId>com.sap.ai.sdk</groupId>

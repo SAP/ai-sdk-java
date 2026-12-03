@@ -14,7 +14,7 @@ on:
           - prompt-registry
           - sap-rpt
           - batch
-          - tabular-ai-orchestration
+          - tabular-orchestration
           - context-registry
         default: orchestration
       ref:
