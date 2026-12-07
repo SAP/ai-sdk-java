@@ -210,12 +210,9 @@ class ScenarioTest {
     // Gather AI Core's list of available Anthropic models
     val aiModelList = new ScenarioController().getModels().getResources();
 
-    val internalOnlyModels = Set.of("sap-rpt-1.1-preview", "sap-rpt-ts", "sap-rpt-decisions");
-
     val availableAnthropicModels =
         aiModelList.stream()
             .filter(model -> model.getModel().contains("anthropic"))
-            .filter(model -> !internalOnlyModels.contains(model.getModel()))
             .collect(
                 () -> new HashMap<String, Boolean>(),
                 (list, model) -> list.put(model.getModel(), isDeprecated(model)),

@@ -52,6 +52,18 @@ public record AnthropicModel(@Nonnull String name, @Nullable String version) imp
   public static final AnthropicModel CLAUDE_48_OPUS =
       new AnthropicModel("anthropic--claude-4.8-opus", null);
 
+  /** Anthropic Claude 5.5 Opus. */
+  public static final AnthropicModel CLAUDE_55_OPUS =
+      new AnthropicModel("anthropic--claude-5.5-opus", null);
+
+  /** Anthropic Claude 5.5 Sonnet. */
+  public static final AnthropicModel CLAUDE_55_SONNET =
+      new AnthropicModel("anthropic--claude-5.5-sonnet", null);
+
+  /** Anthropic Claude 5.5 Haiku. */
+  public static final AnthropicModel CLAUDE_55_HAIKU =
+      new AnthropicModel("anthropic--claude-5.5-haiku", null);
+
   /**
    * Create a new instance of AnthropicModel with the provided version.
    *
