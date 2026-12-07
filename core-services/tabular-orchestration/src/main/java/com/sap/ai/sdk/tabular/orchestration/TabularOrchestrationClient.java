@@ -2,6 +2,7 @@ package com.sap.ai.sdk.tabular.orchestration;
 
 import com.google.common.annotations.Beta;
 import com.sap.ai.sdk.core.AiCoreService;
+import com.sap.ai.sdk.core.JacksonConfiguration;
 import com.sap.ai.sdk.tabular.orchestration.generated.client.PredictApi;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
 import com.sap.cloud.sdk.cloudplatform.connectivity.Header;
@@ -12,18 +13,16 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.AccessLevel;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Tolerate;
 import lombok.val;
 
 /**
- * Service class for the Tabular Orchestration APIs.
+ * Service class for the Context Registry APIs.
  *
  * @since 2.1.0
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
-@Getter(value = AccessLevel.PROTECTED)
 @Beta
 public class TabularOrchestrationClient {
   @Nonnull private final AiCoreService service;
@@ -73,10 +72,12 @@ public class TabularOrchestrationClient {
     final HttpDestination inferenceDestination =
         predictDestinationOverride != null
             ? predictDestinationOverride
-            : getService().getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID);
+            : service.getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID);
     val destination =
         DefaultHttpDestination.fromDestination(inferenceDestination).headers(customHeaders).build();
-    return new PredictApi(ApiClient.create(destination));
+    // TODO: Don't use deprecated stuff
+    val mapper = JacksonConfiguration.getDefaultObjectMapper().setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
+    return new PredictApi(ApiClient.create(destination).withObjectMapper(mapper));
   }
 
   /**

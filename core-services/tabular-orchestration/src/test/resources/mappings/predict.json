@@ -5,60 +5,74 @@
     "bodyPatterns": [
       {
         "equalToJson": {
-          "modelName": "sap-rpt-1.5",
+          "modelName": "sap-rpt-1.6",
           "scenarioConfigName": "product-prediction-scenario-lowercase",
           "contextSelectionConfig": {
+            "indexColumn": "product",
             "numRows": 3,
             "strategy": "random",
-            "strategyConfigs": {
-              "indexColumn": "id",
-              "deterministic": true,
-              "methodRatio": null,
-              "fuzzyNumPct": null,
-              "poolSize": null,
-              "fuzzyDateDays": null,
-              "allowTimeoutFallback": false
-            },
-            "filterConditions": null,
-            "verbose": false
+            "strategyConfig": {
+              "deterministic": true
+            }
           },
           "predictionConfig": {
             "targetColumns": [
               {
                 "name": "salesgroup",
                 "prediction_placeholder": "[PREDICT]",
-                "task_type": "classification",
-                "top_k": 1
+                "task_type": "classification"
               }
             ]
           },
-          "modelConfig": {},
-          "columns": null,
-          "contextColumns": null,
+          "modelConfig": {
+            "parse_data_types": true
+          },
           "rows": [
             {
-              "price": 921.5,
-              "salesgroup": "[PREDICT]",
-              "date": "2024-12-02",
+              "id": "42",
               "product": "Desktop Computer",
-              "id": "42"
+              "date": "2024-12-02",
+              "salesgroup": "[PREDICT]",
+              "price": 921.5
             },
             {
-              "price": 1220.99,
-              "salesgroup": "[PREDICT]",
-              "date": "2026-01-31",
+              "id": "99",
               "product": "Macbook",
-              "id": "99"
+              "date": "2026-01-31",
+              "salesgroup": "[PREDICT]",
+              "price": 1220.99
             },
             {
-              "price": 750.5,
-              "salesgroup": "[PREDICT]",
-              "date": "2024-12-05",
+              "id": "689",
               "product": "Office Desk",
-              "id": "689"
+              "date": "2024-12-05",
+              "salesgroup": "[PREDICT]",
+              "price": 750.5
             }
           ],
-          "contextRows": null
+          "contextRows": [
+            {
+              "id": "42",
+              "product": "Desktop Computer",
+              "date": "2024-12-02",
+              "salesgroup": "Electronics",
+              "price": 921.5
+            },
+            {
+              "id": "99",
+              "product": "Macbook",
+              "date": "2026-01-31",
+              "salesgroup": "Electronics",
+              "price": 1220.99
+            },
+            {
+              "id": "689",
+              "product": "Office Desk",
+              "date": "2024-12-05",
+              "salesgroup": "Furniture",
+              "price": 750.5
+            }
+          ]
         }
       }
     ]
@@ -69,10 +83,10 @@
       "Content-Type": "application/json"
     },
     "jsonBody": {
-      "id": "babec616-8085-43ad-a36a-57f0c1484202",
+      "id": "9fa6efeb-42d0-4b00-a37a-f7b74921677a",
       "metadata": {
         "num_columns": 5,
-        "num_rows": 6,
+        "num_rows": 9,
         "num_predictions": 3,
         "num_query_rows": 3
       },
@@ -109,7 +123,8 @@
         "code": 0,
         "message": "ok"
       },
-      "additional_information": []
+      "additional_information": [],
+      "explanations": null
     }
   }
 }

@@ -68,7 +68,7 @@ paths:
       parameters:
         - name: ai-resource-group
           in: header
-          required: true
+          required: false
           schema:
             type: string
             description: AI Core resource group identifier

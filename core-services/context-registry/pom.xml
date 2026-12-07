@@ -114,7 +114,7 @@
             <configuration>
               <parameter>
                 <includes combine.children="append">
-                  <include>com.sap.ai.sdk.tabular.generated</include>
+                  <include>com.sap.ai.sdk.context.registry.generated</include>
                 </includes>
               </parameter>
             </configuration>
@@ -146,7 +146,7 @@
             </configuration>
             <executions>
               <execution>
-                <id>tabular-prediction</id>
+                <id>context-registry</id>
                 <goals>
                   <goal>generate</goal>
                 </goals>

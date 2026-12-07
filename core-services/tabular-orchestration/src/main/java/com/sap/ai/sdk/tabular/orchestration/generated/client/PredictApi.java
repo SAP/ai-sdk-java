@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * Tabular AI Orchestration in version 1.11.2.
@@ -119,22 +120,15 @@ public class PredictApi extends BaseApi {
    *
    * <p><b>422</b> - Validation Error
    *
-   * @param aiResourceGroup AI Core resource group identifier
-   * @param predictRequest The value for the parameter predictRequest
+   * @param predictRequest (required) The value for the parameter predictRequest
+   * @param aiResourceGroup (optional) AI Core resource group identifier
    * @return ResponsePredictV1PredictEndpointsPredict
    * @throws OpenApiRequestException if an error occurs while attempting to invoke the API
    */
   @Nonnull
   public ResponsePredictV1PredictEndpointsPredict predict(
-      @Nonnull final String aiResourceGroup, @Nonnull final PredictRequest predictRequest)
+      @Nonnull final PredictRequest predictRequest, @Nullable final String aiResourceGroup)
       throws OpenApiRequestException {
-
-    // verify the required parameter 'aiResourceGroup' is set
-    if (aiResourceGroup == null) {
-      throw new OpenApiRequestException(
-              "Missing the required parameter 'aiResourceGroup' when calling predict")
-          .statusCode(400);
-    }
 
     // verify the required parameter 'predictRequest' is set
     if (predictRequest == null) {
@@ -175,5 +169,73 @@ public class PredictApi extends BaseApi {
         localVarAccept,
         localVarContentType,
         localVarReturnType);
+  }
+
+  /**
+   * Make predictions using a Tabular Foundation Model
+   *
+   * <p>Make predictions with a supported Tabular Foundation Model using rows or columns. **TabPFN**
+   * Select modelName: tabpfn-3.5-plus. TabPFN supports exactly one target column per request. Set
+   * the target task_type to classification or regression; the default is classification. Supply
+   * labelled training rows through contextRows/contextColumns, labelled query rows, or context
+   * selection. At least one labelled training row and one query row containing the prediction
+   * placeholder are required. Regression training targets must be numeric. Classification training
+   * targets must not be null or empty; entirely numeric targets are rejected by this
+   * orchestrator&#39;s classification preprocessing. **Response format** responseFormat defaults to
+   * native, which returns the model-native response. Select harmonized for the common response
+   * schema. The legacy spelling harmonised is also accepted and normalized to harmonized. For
+   * TabPFN, native responses contain metadata, prediction, usage, and optionally model_id.
+   * Harmonized responses contain id, modelName, metadata, predictions, and explanations. TabPFN
+   * currently returns null for id and explanations in harmonized responses. **Output types** Set
+   * modelConfig.task_config.predict_params.output_type. Native classification supports probas,
+   * preds, and top_k. Harmonized classification supports top_k only. Native regression supports
+   * mean, median, mode, quantiles, full, and main. Harmonized regression supports main, mean,
+   * median, and mode. When neither the request nor deployment defaults supply output_type, native
+   * classification defaults to probas and native regression to mean; harmonized classification
+   * defaults to top_k and harmonized regression to main. Omit output_type to use these defaults.
+   * For harmonized regression, main uses the model&#39;s mean and the first and last quantile
+   * arrays as confidenceInterval (10th and 90th percentiles with the model&#39;s default
+   * quantiles). mean, median, and mode return the selected statistic without confidenceInterval.
+   * They do not trigger a second inference request for intervals. **Configuration** TabPFN
+   * configuration is passed under modelConfig.task_config.tabpfn_config and
+   * modelConfig.task_config.predict_params. Do not send RPT-only options such as data_schema,
+   * parse_data_types, or context_mode. balance_probabilities is classification-only. Set
+   * predictionConfig.targetColumns[].top_k for classification; an explicit
+   * modelConfig.task_config.predict_params.top_k takes precedence. When neither is set, top_k
+   * defaults to 1. modelConfig.index_column identifies a column to exclude from model features; it
+   * is not forwarded to TabPFN. **Data format** Use either rows with contextRows, or columns with
+   * contextColumns. Query and supplied context data must have the same column names. Target-column
+   * keys task_type, prediction_placeholder, and top_k also accept the camelCase aliases taskType,
+   * predictionPlaceholder, and topK. Use contextSelectionConfig.strategy: none when all training
+   * context is supplied in the request. Required header: ai-resource-group. Authenticate with
+   * OAuth2 through the SAP AI Core deployment endpoint. The request and response examples use
+   * synthetic data and illustrative predictions; they are not accuracy guarantees.
+   *
+   * <p><b>200</b> - Prediction response selected by responseFormat. Native TabPFN uses
+   * TabPFN3p5plusResponse; native RPT uses its corresponding RPT schema. Harmonized uses
+   * PredictResponse.
+   *
+   * <p><b>400</b> - Invalid request data
+   *
+   * <p><b>401</b> - Authentication failed
+   *
+   * <p><b>404</b> - Model not found
+   *
+   * <p><b>500</b> - Internal server error
+   *
+   * <p><b>502</b> - External service error
+   *
+   * <p><b>504</b> - Request timeout
+   *
+   * <p><b>422</b> - Validation Error
+   *
+   * @param predictRequest The value for the parameter predictRequest
+   * @return ResponsePredictV1PredictEndpointsPredict
+   * @throws OpenApiRequestException if an error occurs while attempting to invoke the API
+   */
+  @Nonnull
+  public ResponsePredictV1PredictEndpointsPredict predict(
+      @Nonnull final PredictRequest predictRequest) throws OpenApiRequestException {
+    return predict(predictRequest, null);
   }
 }

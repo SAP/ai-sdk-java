@@ -27,6 +27,7 @@ import com.sap.ai.sdk.context.registry.generated.model.TabularArtifactListRespon
 import com.sap.ai.sdk.tabular.orchestration.TabularOrchestrationClient;
 import com.sap.ai.sdk.tabular.orchestration.generated.client.PredictApi;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionConfig;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionStrategyEnum;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ModelRpt16;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionConfig;
@@ -261,7 +262,10 @@ public class TabularService {
               .scenarioConfigName(scenarioConfigName)
               .contextSelectionConfig(
                   ContextSelectionConfig.create()
-                      .strategyConfig(SamplingRandomConfig.create().deterministic(true)))
+                      .strategyConfig(SamplingRandomConfig.create().deterministic(true))
+                      .strategy(ContextSelectionStrategyEnum.RANDOM)
+                      .indexColumn("product")
+                      .numRows(3))
               .rows(
                   List.of(
                       Map.of(
@@ -282,8 +286,28 @@ public class TabularService {
                           "date", "2024-12-05",
                           "id", "689",
                           "salesgroup", "[PREDICT]")))
+              .contextRows(
+                  List.of(
+                      Map.of(
+                          "product", "Desktop Computer",
+                          "price", 921.5,
+                          "date", "2024-12-02",
+                          "id", "42",
+                          "salesgroup", "Electronics"),
+                      Map.of(
+                          "product", "Macbook",
+                          "price", 1220.99,
+                          "date", "2026-01-31",
+                          "id", "99",
+                          "salesgroup", "Electronics"),
+                      Map.of(
+                          "product", "Office Desk",
+                          "price", 750.5,
+                          "date", "2024-12-05",
+                          "id", "689",
+                          "salesgroup", "Furniture")))
               .modelConfig(ModelRpt16.create());
-      return PREDICT_CLIENT.predict("default", request);
+      return PREDICT_CLIENT.predict(request);
     }
   }
 }

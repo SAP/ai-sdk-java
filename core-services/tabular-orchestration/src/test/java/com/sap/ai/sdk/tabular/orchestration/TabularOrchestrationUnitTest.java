@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionConfig;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionStrategyEnum;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ModelRpt16;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionConfig;
@@ -48,7 +49,10 @@ public class TabularOrchestrationUnitTest {
             .scenarioConfigName(scenarioConfigName)
             .contextSelectionConfig(
                 ContextSelectionConfig.create()
-                    .strategyConfig(SamplingRandomConfig.create().deterministic(true)))
+                    .strategyConfig(SamplingRandomConfig.create().deterministic(true))
+                    .strategy(ContextSelectionStrategyEnum.RANDOM)
+                    .indexColumn("product")
+                    .numRows(3))
             .rows(
                 List.of(
                     Map.of(
@@ -69,14 +73,35 @@ public class TabularOrchestrationUnitTest {
                         "date", "2024-12-05",
                         "id", "689",
                         "salesgroup", "[PREDICT]")))
+            .contextRows(
+                List.of(
+                    Map.of(
+                        "product", "Desktop Computer",
+                        "price", 921.5,
+                        "date", "2024-12-02",
+                        "id", "42",
+                        "salesgroup", "Electronics"),
+                    Map.of(
+                        "product", "Macbook",
+                        "price", 1220.99,
+                        "date", "2026-01-31",
+                        "id", "99",
+                        "salesgroup", "Electronics"),
+                    Map.of(
+                        "product", "Office Desk",
+                        "price", 750.5,
+                        "date", "2024-12-05",
+                        "id", "689",
+                        "salesgroup", "Furniture")))
             .modelConfig(ModelRpt16.create());
 
     final ResponsePredictV1PredictEndpointsPredict response =
-        client.predict().predict("default", request);
-    assertThat(response.getId()).isEqualTo("babec616-8085-43ad-a36a-57f0c1484202");
+        client.predict().predict(request);
+    assertThat(response.getId()).isEqualTo("9fa6efeb-42d0-4b00-a37a-f7b74921677a");
 
+    // response should be PredictResponse but is instead a Frankenstein anyOf with TabPFN...
     assertThat(response.getMetadata().getTestSetNumCols()).isEqualTo(5);
-    assertThat(response.getMetadata().getTestSetNumRows()).isEqualTo(6);
+    assertThat(response.getMetadata().getTestSetNumRows()).isEqualTo(9);
     assertThat(response.getMetadata().getnEstimators()).isEqualTo(3);
     assertThat(response.getMetadata().getTopK()).isEqualTo(3);
 
