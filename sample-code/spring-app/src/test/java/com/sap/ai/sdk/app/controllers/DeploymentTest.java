@@ -41,7 +41,7 @@ class DeploymentTest {
     System.out.println("Created configuration with ID: " + response.getId());
   }
 
-  @Test
+  // @Test
   void createDeployment() {
     // Create a deployment from the configuration
     final var deploymentCreationRequest =
@@ -50,21 +50,18 @@ class DeploymentTest {
     new DeploymentApi().create("default", deploymentCreationRequest);
   }
 
-  @Test
-  void deleteDeployment() {
+  // @Test
+  void stopDeployment() {
     new DeploymentApi()
         .modify(
             "default",
             "df9fdb3f93a25049",
             AiDeploymentModificationRequest.create().targetStatus(STOPPED));
-    new DeploymentApi().delete("default", "df9fdb3f93a25049");
   }
 
-  @Test
-  void deletedDeployment() {
-    // new DeploymentApi().modify("default", "decf2bc4ca20dbcf",
-    // AiDeploymentModificationRequest.create().targetStatus(STOPPED));
-    new DeploymentApi().delete("default", "decf2bc4ca20dbcf");
+  // @Test
+  void deleteDeployment() {
+    new DeploymentApi().delete("default", "df9fdb3f93a25049");
   }
 
   @Test

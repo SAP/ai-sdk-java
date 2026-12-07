@@ -40,11 +40,11 @@ import org.junit.jupiter.api.Test;
 public class ContextRegistryUnitTest {
   private static ContextRegistryClient client;
 
-  static final String resourceGroup = "default";
-  static final String dataDestinationName = "ai-sdk-hdl-destination";
-  static final String artifactName = "product-artifact-lowercase";
-  static final String artifactPath = "/data/product_data_hana_lowercase.parquet";
-  static final String scenarioConfigName = "product-prediction-scenario-lowercase";
+  private static final String RESOURCE_GROUP = "default";
+  private static final String DATA_DESTINATION_NAME = "ai-sdk-hdl-destination";
+  private static final String ARTIFACT_NAME = "product-artifact-lowercase";
+  private static final String ARTIFACT_PATH = "/data/product_data_hana_lowercase.parquet";
+  private static final String SCENARIO_CONFIG_NAME = "product-prediction-scenario-lowercase";
 
   @BeforeEach
   void setup(final WireMockRuntimeInfo server) {
@@ -58,7 +58,7 @@ public class ContextRegistryUnitTest {
   @Test
   void testGetAllDataDestinations() {
     final GetDataDestinations response =
-        client.dataDestinations().getAllDataDestinations(resourceGroup);
+        client.dataDestinations().getAllDataDestinations(RESOURCE_GROUP);
     assertThat(response.getCount()).isEqualTo(1);
     final List<GetDataDestination> resources = response.getResources();
     assertThat(resources.size()).isEqualTo(1);
@@ -77,21 +77,21 @@ public class ContextRegistryUnitTest {
   @Test
   void testGetAllTabularArtifacts() {
     final TabularArtifactListResponse response =
-        client.tabularArtifacts().getAllTabularArtifacts(resourceGroup);
+        client.tabularArtifacts().getAllTabularArtifacts(RESOURCE_GROUP);
     assertThat(response.getCount()).isEqualTo(1);
     final List<TabularArtifactDetails> resources = response.getResources();
     assertThat(resources.size()).isEqualTo(1);
 
     final TabularArtifactDetails artifact = resources.get(0);
     assertThat(artifact.getId()).isEqualTo("1abcd328-9701-4e21-822d-a7f93b12ce12");
-    assertThat(artifact.getName()).isEqualTo(artifactName);
+    assertThat(artifact.getName()).isEqualTo(ARTIFACT_NAME);
     assertThat(artifact.getTenantId()).isEqualTo("94bbb59e-56ff-4cf3-9787-f6b28d5e565b");
-    assertThat(artifact.getResourceGroupId()).isEqualTo(resourceGroup);
-    assertThat(artifact.getDataDestinationName()).isEqualTo(dataDestinationName);
+    assertThat(artifact.getResourceGroupId()).isEqualTo(RESOURCE_GROUP);
+    assertThat(artifact.getDataDestinationName()).isEqualTo(DATA_DESTINATION_NAME);
     assertThat(artifact.getVirtualTableName())
         .isEqualTo("v_fc09a120-360a-5364-b061-a43c2f3d07d3_product-artifact-lowercase");
     assertThat(artifact.getRemoteSourceName()).isEqualTo("rs_b745d23e_ff45_53db_9d66_3573fc42fc80");
-    assertThat(artifact.getPath()).isEqualTo(artifactPath);
+    assertThat(artifact.getPath()).isEqualTo(ARTIFACT_PATH);
     assertThat(artifact.getType()).isEqualTo(PARQUET);
     assertThat(artifact.getStatus()).isEqualTo(TabularArtifactStatus.ACTIVE);
     assertThat(artifact.getErrorMessage()).isNull();
@@ -113,17 +113,17 @@ public class ContextRegistryUnitTest {
   @Test
   void testGetAllScenarioConfigurations() {
     final GetScenarioConfigurations response =
-        client.scenarioConfiguration().getAllScenarioConfigurations(resourceGroup);
+        client.scenarioConfiguration().getAllScenarioConfigurations(RESOURCE_GROUP);
     assertThat(response.getCount()).isEqualTo(1);
     final List<ScenarioConfigurationObject> resources = response.getResources();
     assertThat(resources.size()).isEqualTo(1);
 
     final ScenarioConfigurationObject scenario = resources.get(0);
-    assertThat(scenario.getName()).isEqualTo(scenarioConfigName);
+    assertThat(scenario.getName()).isEqualTo(SCENARIO_CONFIG_NAME);
     assertThat(scenario.getDescription()).isNull();
     assertThat(scenario.getContextSelectionStrategy()).isEqualTo(ContextSelectionStrategy.RANDOM);
     assertThat(scenario.getTabularArtifacts()).hasSize(1);
-    assertThat(scenario.getTabularArtifacts().get(0).getName()).isEqualTo(artifactName);
+    assertThat(scenario.getTabularArtifacts().get(0).getName()).isEqualTo(ARTIFACT_NAME);
     assertThat(scenario.getLabels()).isEmpty();
     assertThat(scenario.getStatus()).isEqualTo(ScenarioConfigurationStatus.ACTIVE);
     assertThat(scenario.getErrorMessage()).isNull();
@@ -149,7 +149,7 @@ public class ContextRegistryUnitTest {
         client
             .withHeader("x-test-header", "test-value")
             .dataDestinations()
-            .getAllDataDestinations(resourceGroup);
+            .getAllDataDestinations(RESOURCE_GROUP);
     assertThat(response.getCount()).isEqualTo(0);
 
     WireMock.verify(getRequestedFor(anyUrl()).withHeader("x-test-header", equalTo("test-value")));
