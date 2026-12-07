@@ -76,7 +76,10 @@ public class TabularOrchestrationClient {
     val destination =
         DefaultHttpDestination.fromDestination(inferenceDestination).headers(customHeaders).build();
     // TODO: Don't use deprecated stuff
-    val mapper = JacksonConfiguration.getDefaultObjectMapper().setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
+    val mapper =
+        JacksonConfiguration.getDefaultObjectMapper()
+            .setSerializationInclusion(
+                com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
     return new PredictApi(ApiClient.create(destination).withObjectMapper(mapper));
   }
 

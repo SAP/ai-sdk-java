@@ -95,8 +95,7 @@ public class TabularOrchestrationUnitTest {
                         "salesgroup", "Furniture")))
             .modelConfig(ModelRpt16.create());
 
-    final ResponsePredictV1PredictEndpointsPredict response =
-        client.predict().predict(request);
+    final ResponsePredictV1PredictEndpointsPredict response = client.predict().predict(request);
     assertThat(response.getId()).isEqualTo("9fa6efeb-42d0-4b00-a37a-f7b74921677a");
 
     // response should be PredictResponse but is instead a Frankenstein anyOf with TabPFN...
