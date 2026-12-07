@@ -8,10 +8,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sap.ai.sdk.orchestration.AzureContentFilter;
 import com.sap.ai.sdk.orchestration.AzureFilterThreshold;
 import com.sap.ai.sdk.orchestration.DpiMasking;
+import com.sap.ai.sdk.orchestration.Message;
 import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
 import com.sap.ai.sdk.orchestration.OrchestrationClientException;
 import com.sap.ai.sdk.orchestration.OrchestrationEmbeddingModel;
 import com.sap.ai.sdk.orchestration.OrchestrationModuleConfig;
+import com.sap.ai.sdk.orchestration.ResponseJsonSchema;
 import com.sap.ai.sdk.orchestration.model.DPIEntities;
 import com.sap.ai.sdk.orchestration.spring.OrchestrationChatModel;
 import com.sap.ai.sdk.orchestration.spring.OrchestrationChatOptions;
@@ -91,6 +93,44 @@ public class SpringAiOrchestrationService {
     val prompt = template.create(Map.of("input", "What is the capital of France?"), defaultOptions);
 
     return client.call(prompt);
+  }
+
+  /**
+   * Chat request using an SDK {@code PromptTemplate} with a JSON schema response format via Spring
+   * AI.
+   *
+   * @return the assistant response object.
+   */
+  @Nonnull
+  public ChatResponse templateWithInputParameters() {
+    val schema = ResponseJsonSchema.fromType(Translation.class);
+    val sdkTemplate =
+        com.sap.ai.sdk.orchestration.PromptTemplate.create(
+                Message.user("What is '{{ ?word }}' in {{ ?language }}?"))
+            .withInputParameters(Map.of("word", "apple", "language", "German"))
+            .withJsonSchemaResponse(schema);
+
+    val options = defaultOptions.mutate().promptTemplate(sdkTemplate).build();
+    return client.call(new Prompt(List.of(), options));
+  }
+
+  /**
+   * Chat request using a prompt template stored in the prompt registry, referenced by scenario,
+   * name, and version, via Spring AI.
+   *
+   * @return the assistant response object.
+   */
+  @Nonnull
+  public ChatResponse templateReference() {
+    val ref =
+        com.sap.ai.sdk.orchestration.PromptTemplate.reference()
+            .byScenario("test")
+            .name("test")
+            .version("0.0.1")
+            .andInputParameters(Map.of("language", "Italian"));
+
+    val options = defaultOptions.mutate().promptTemplate(ref).build();
+    return client.call(new Prompt(List.of(), options));
   }
 
   /**
