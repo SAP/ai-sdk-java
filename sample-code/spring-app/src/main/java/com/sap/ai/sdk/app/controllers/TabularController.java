@@ -25,6 +25,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -44,18 +45,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/tabular")
 class TabularController {
 
-  private static final DataDestinationService DATA_DESTINATION_SERVICE =
-      new DataDestinationService();
-  private static final ArtifactService ARTIFACT_SERVICE = new ArtifactService();
-  private static final ScenarioConfigurationService SCENARIO_CONFIGURATION_SERVICE =
-      new ScenarioConfigurationService();
-  private static final PredictionService PREDICTION_SERVICE = new PredictionService();
+  @Autowired private DataDestinationService dataDestinationService;
+  @Autowired private ArtifactService artifactService;
+  @Autowired private ScenarioConfigurationService scenarioConfigurationService;
+  @Autowired private PredictionService predictionService;
 
   /** List all data destinations for the default resource group. */
   @GetMapping("/data-destinations/list")
   Object getAllDataDestinations(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = DATA_DESTINATION_SERVICE.getAllDataDestinations();
+    val response = dataDestinationService.getAllDataDestinations();
     if ("json".equals(format)) {
       val resources = response.getResources().stream().map(TabularController::toMap).toList();
       return Map.of("count", response.getCount(), "resources", resources);
@@ -68,7 +67,7 @@ class TabularController {
   @GetMapping("/data-destinations/create")
   Object createDataDestination(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = DATA_DESTINATION_SERVICE.createHanaDataLakeDataDestination(dataDestinationName);
+    val response = dataDestinationService.createHanaDataLakeDataDestination(dataDestinationName);
     if ("json".equals(format)) {
       return response;
     }
@@ -79,7 +78,7 @@ class TabularController {
   @GetMapping("/artifacts/list")
   Object getAllArtifacts(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = ARTIFACT_SERVICE.getAllArtifacts();
+    val response = artifactService.getAllArtifacts();
     if ("json".equals(format)) {
       val resources = response.getResources().stream().map(TabularController::toMap).toList();
       return Map.of("count", response.getCount(), "resources", resources);
@@ -92,7 +91,7 @@ class TabularController {
   @GetMapping("/artifacts/create")
   Object createArtifact(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = ARTIFACT_SERVICE.createArtifact(artifactName);
+    val response = artifactService.createArtifact(artifactName);
     if ("json".equals(format)) {
       return response;
     }
@@ -103,7 +102,7 @@ class TabularController {
   @GetMapping("/artifacts/delete")
   Object deleteArtifact(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = ARTIFACT_SERVICE.deleteArtifact(artifactName);
+    val response = artifactService.deleteArtifact(artifactName);
     if ("json".equals(format)) {
       return Map.of("statusCode", response.getStatusCode());
     }
@@ -117,7 +116,7 @@ class TabularController {
   @GetMapping("/scenario-configurations/list")
   Object getAllScenarioConfigurations(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = SCENARIO_CONFIGURATION_SERVICE.getAllScenarioConfigurations();
+    val response = scenarioConfigurationService.getAllScenarioConfigurations();
     if ("json".equals(format)) {
       return response;
     }
@@ -129,7 +128,7 @@ class TabularController {
   @GetMapping("/scenario-configurations/create")
   Object createScenarioConfiguration(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = SCENARIO_CONFIGURATION_SERVICE.createScenarioConfiguration(scenarioConfigName);
+    val response = scenarioConfigurationService.createScenarioConfiguration(scenarioConfigName);
     if ("json".equals(format)) {
       return response;
     }
@@ -140,7 +139,7 @@ class TabularController {
   @GetMapping("/scenario-configurations/delete")
   Object deleteScenarioConfiguration(
       @Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = SCENARIO_CONFIGURATION_SERVICE.deleteScenarioConfiguration(scenarioConfigName);
+    val response = scenarioConfigurationService.deleteScenarioConfiguration(scenarioConfigName);
     if ("json".equals(format)) {
       return Map.of("statusCode", response.getStatusCode());
     }
@@ -153,7 +152,7 @@ class TabularController {
   /** Run a prediction using a deployed Tabular Foundation Model. */
   @GetMapping("/predict")
   Object predict(@Nullable @RequestParam(value = "format", required = false) final String format) {
-    val response = PREDICTION_SERVICE.predict();
+    val response = predictionService.predict();
     if ("json".equals(format)) {
       return response.toMap();
     }

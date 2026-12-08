@@ -60,7 +60,6 @@ import org.springframework.stereotype.Service;
  * seamlessly integrate predictive AI capabilities into business processes through a standardized
  * invocation interface.
  */
-@Service
 public class TabularService {
   static final DataDestinationsApi DATA_DESTINATIONS_CLIENT =
       new ContextRegistryClient().dataDestinations();
@@ -89,6 +88,7 @@ public class TabularService {
    * Manage data destinations (S3 Bucket, Google Cloud Storage, Hana Data lake) for unified data
    * source integration.
    */
+  @Service
   public static class DataDestinationService {
 
     /**
@@ -137,6 +137,7 @@ public class TabularService {
   }
 
   /** Manage tabular artifacts for structured files from data-destinations. */
+  @Service
   public static class ArtifactService {
 
     /**
@@ -198,6 +199,7 @@ public class TabularService {
   }
 
   /** Manage scenario configurations for context selection. */
+  @Service
   public static class ScenarioConfigurationService {
 
     /**
@@ -243,6 +245,7 @@ public class TabularService {
   }
 
   /** Make predictions for tabular data using a deployed Tabular Foundation Model. */
+  @Service
   public static class PredictionService {
 
     /**
