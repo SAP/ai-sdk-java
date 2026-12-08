@@ -49,6 +49,15 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Override Spring Boot BOM's kotlin version (2.4.21) — spring-boot-dependencies imports kotlin-bom
+           at its own pinned kotlin.version which child-pom properties cannot override -->
+      <dependency>
+        <groupId>org.jetbrains.kotlin</groupId>
+        <artifactId>kotlin-bom</artifactId>
+        <version>${kotlin.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <!-- Temporary fix for CVE-2025-48988 -->
       <dependency>
         <groupId>org.apache.tomcat.embed</groupId>
