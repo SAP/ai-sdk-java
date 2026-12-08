@@ -7,9 +7,9 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 
 import com.anthropic.core.RequestOptions;
+import com.anthropic.core.http.Headers;
 import com.anthropic.core.http.HttpMethod;
 import com.anthropic.core.http.HttpRequest;
 import com.sap.ai.sdk.core.common.ClientException;
@@ -18,8 +18,8 @@ import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Cache;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
@@ -180,24 +180,14 @@ class SapAnthropicHttpClientTest {
 
   @Test
   void testStreamingResponseCloseSwallowsIoException() throws IOException {
-    final var brokenStream =
-        spy(
-            Objects.requireNonNull(
-                getClass().getClassLoader().getResourceAsStream("invokeStreamResponse.txt")));
+    final var brokenStream = mock(InputStream.class);
+    doThrow(new IOException("broken pipe")).when(brokenStream).close();
 
     final var mockApacheResponse = mock(ClassicHttpResponse.class);
-    doReturn(200).when(mockApacheResponse).getCode();
-    doReturn(new org.apache.hc.core5.http.message.HeaderGroup().getHeaders())
-        .when(mockApacheResponse)
-        .getHeaders();
-    doReturn(new InputStreamEntity(brokenStream, ContentType.TEXT_EVENT_STREAM))
-        .when(mockApacheResponse)
-        .getEntity();
-    doReturn(mockApacheResponse).when(apacheClient).executeOpen(any(), any(), any());
-
-    final var response = sapClient.execute(streamingRequest(), RequestOptions.none());
-    doThrow(new IOException("broken pipe")).when(brokenStream).close();
     doThrow(new IOException("already closed")).when(mockApacheResponse).close();
+
+    final var response =
+        new StreamingHttpResponse(200, Headers.builder().build(), brokenStream, mockApacheResponse);
 
     // Should not throw even when both close() calls fail
     response.close();
