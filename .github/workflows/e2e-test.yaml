@@ -17,10 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         branch: [ v1, main ]
-        environment: [ canary, production ]
-        exclude:
-          - environment: production
-            # secret-name: AI_CORE_PRODUCTION
+        environment: [ canary ]
         include:
           - environment: canary
             secret-name: AI_CORE_CANARY
@@ -69,8 +66,6 @@ jobs:
         run: |
           if [ "${{ matrix.environment }}" = "canary" ]; then
               export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_CANARY }}'
-          else
-              export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_PRODUCTION }}'
           fi
           
           MVN_ARGS="${{ env.MVN_MULTI_THREADED_ARGS }} surefire:test -pl :spring-app -DskipTests=false"
@@ -97,7 +92,6 @@ jobs:
           fi
         env:
           # See "End-to-end test application instructions" on the README.md to update the secret
-          AI_CORE_PRODUCTION: ${{ secrets.production }}
           AI_CORE_CANARY: ${{ secrets.canary }}
 
       - name: "Start Application Locally"
@@ -105,8 +99,6 @@ jobs:
         run: |
           if [ "${{ matrix.environment }}" = "canary" ]; then
               export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_CANARY }}'
-          else
-              export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_PRODUCTION }}'
           fi
           
           cd sample-code/spring-app
@@ -124,7 +116,6 @@ jobs:
           done
         env:
           # See "End-to-end test application instructions" on the README.md to update the secret
-          AI_CORE_PRODUCTION: ${{ secrets.production }}
           AI_CORE_CANARY: ${{ secrets.canary }}
 
       - name: "Health Check"
