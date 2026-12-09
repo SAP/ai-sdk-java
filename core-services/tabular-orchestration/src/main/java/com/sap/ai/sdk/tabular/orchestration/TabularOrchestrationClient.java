@@ -51,24 +51,24 @@ public class TabularOrchestrationClient {
   }
 
   /**
-   * Get the Predict API. This uses the resource group "default".
+   * Get the Predict Client. This uses the resource group "default".
    *
-   * @return The Predict API.
+   * @return The Predict Client.
    */
   @Nonnull
-  public PredictApi predict() {
-    return predict("default");
+  public PredictApi prediction() {
+    return prediction("default");
   }
 
   /**
-   * Get the Predict API.
+   * Get the Predict Client.
    *
    * @param resourceGroup The resource group to use for getting the tabular deployment and making
    *     the prediction request.
-   * @return The Predict API.
+   * @return The Predict Client.
    */
   @Nonnull
-  public PredictApi predict(@Nonnull final String resourceGroup) {
+  public PredictApi prediction(@Nonnull final String resourceGroup) {
     final HttpDestination inferenceDestination =
         predictDestinationOverride != null
             ? predictDestinationOverride
@@ -100,7 +100,7 @@ public class TabularOrchestrationClient {
   }
 
   /**
-   * Override the destination used for {@link #predict()}, bypassing deployment resolution.
+   * Override the destination used for {@link #prediction()}, bypassing deployment resolution.
    *
    * <p>This is intended for testing purposes only.
    *

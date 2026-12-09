@@ -6,17 +6,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
+import com.sap.ai.sdk.core.JacksonConfiguration;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionStrategyEnum;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ModelRpt16;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionConfig;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionsInnerValueAnyOfInner;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.RPT1Metadata;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ResponsePredictV1PredictEndpointsPredict;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.SamplingRandomConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.TargetColumn;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Cache;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import lombok.val;
@@ -95,25 +99,33 @@ public class TabularOrchestrationUnitTest {
                         "salesgroup", "Furniture")))
             .modelConfig(ModelRpt16.create());
 
-    final ResponsePredictV1PredictEndpointsPredict response = client.predict().predict(request);
+    final ResponsePredictV1PredictEndpointsPredict response = client.prediction().predict(request);
     assertThat(response.getId()).isEqualTo("9fa6efeb-42d0-4b00-a37a-f7b74921677a");
 
     // response should be PredictResponse but is instead a Frankenstein anyOf with TabPFN...
-    assertThat(response.getMetadata().getTestSetNumCols()).isEqualTo(5);
-    assertThat(response.getMetadata().getTestSetNumRows()).isEqualTo(9);
-    assertThat(response.getMetadata().getnEstimators()).isEqualTo(3);
-    assertThat(response.getMetadata().getTopK()).isEqualTo(3);
+    // TODO: response.getMetadata() should answer with the correct object
+    RPT1Metadata metadata =
+        JacksonConfiguration.getDefaultObjectMapper()
+            .convertValue(response.getMetadata(), RPT1Metadata.class);
+    assertThat(metadata.getNumColumns()).isEqualTo(5);
+    assertThat(metadata.getNumRows()).isEqualTo(9);
+    assertThat(metadata.getNumPredictions()).isEqualTo(3);
+    assertThat(metadata.getNumQueryRows()).isEqualTo(3);
 
     final List<Map<String, Object>> predictions = response.getPredictions();
     assertThat(predictions).hasSize(3);
 
     @SuppressWarnings("unchecked")
-    final List<Map<String, Object>> firstPrediction =
+    final List<Map<String, Object>> firstPredictionObject =
         (List<Map<String, Object>>) predictions.get(0).get("salesgroup");
-    assertThat(firstPrediction).hasSize(1);
-    assertThat(firstPrediction.get(0).get("confidence")).isEqualTo(1.0);
-    assertThat(firstPrediction.get(0).get("confidence_interval")).isNull();
-    assertThat(firstPrediction.get(0).get("prediction")).isEqualTo("Electronics");
+    assertThat(firstPredictionObject).hasSize(1);
+    PredictionsInnerValueAnyOfInner firstPrediction =
+        JacksonConfiguration.getDefaultObjectMapper()
+            .convertValue(firstPredictionObject.get(0), PredictionsInnerValueAnyOfInner.class);
+
+    assertThat(firstPrediction.getConfidence()).isEqualTo(BigDecimal.valueOf(1.0));
+    assertThat(firstPrediction.getConfidenceInterval()).isNull();
+    assertThat(firstPrediction.getPrediction()).isEqualTo("Electronics");
 
     @SuppressWarnings("unchecked")
     final List<Map<String, Object>> secondPrediction =
