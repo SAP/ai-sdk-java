@@ -1,5 +1,6 @@
 package com.sap.ai.sdk.tabular.orchestration;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.annotations.Beta;
 import com.sap.ai.sdk.core.AiCoreService;
 import com.sap.ai.sdk.core.JacksonConfiguration;
@@ -75,11 +76,11 @@ public class TabularOrchestrationClient {
             : service.getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID);
     val destination =
         DefaultHttpDestination.fromDestination(inferenceDestination).headers(customHeaders).build();
-    // TODO: Don't use deprecated stuff
+    // Serialise empty collections (columns/contextColumns/contextRows) as absent rather than as
+    // empty {}/[], which the predict endpoint rejects.
     val mapper =
         JacksonConfiguration.getDefaultObjectMapper()
-            .setSerializationInclusion(
-                com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY);
+            .setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
     return new PredictApi(ApiClient.create(destination).withObjectMapper(mapper));
   }
 
