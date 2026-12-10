@@ -51,7 +51,7 @@
   </distributionManagement>
 
   <properties>
-    <anthropic-sdk.version>2.72.0</anthropic-sdk.version>
+    <anthropic-sdk.version>3.17.0</anthropic-sdk.version>
     <project.rootdir>${project.basedir}</project.rootdir>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
@@ -91,7 +91,7 @@
     <jspecify.version>1.0.1</jspecify.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
     <caffeine.version>3.3.1</caffeine.version>
-    <swagger-annotations.version>2.2.50</swagger-annotations.version>
+    <swagger-annotations.version>3.0.0</swagger-annotations.version>
     <errorprone.version>2.53.0</errorprone.version>
     <!-- CVE fixes -->
     <bouncycastle.version>1.87</bouncycastle.version>
