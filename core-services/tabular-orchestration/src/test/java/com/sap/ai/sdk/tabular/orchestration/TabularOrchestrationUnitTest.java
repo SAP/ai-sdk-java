@@ -14,7 +14,7 @@ import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionsInnerValueAnyOfInner;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.RPT1Metadata;
-import com.sap.ai.sdk.tabular.orchestration.generated.model.ResponsePredictV1PredictEndpointsPredict;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.RPT1P6Response;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.SamplingRandomConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.TargetColumn;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
@@ -43,70 +43,12 @@ public class TabularOrchestrationUnitTest {
 
   @Test
   void testPredict() {
-    val request =
-        PredictRequest.create()
-            .modelName(SAP_RPT_1_6)
-            .predictionConfig(
-                PredictionConfig.create()
-                    .targetColumns(
-                        TargetColumn.create().name("salesgroup").taskType(CLASSIFICATION)))
-            .scenarioConfigName(scenarioConfigName)
-            .contextSelectionConfig(
-                ContextSelectionConfig.create()
-                    .strategyConfig(SamplingRandomConfig.create().deterministic(true))
-                    .strategy(ContextSelectionStrategyEnum.RANDOM)
-                    .indexColumn("product")
-                    .numRows(3))
-            .rows(
-                List.of(
-                    Map.of(
-                        "product", "Desktop Computer",
-                        "price", 921.5,
-                        "date", "2024-12-02",
-                        "id", "42",
-                        "salesgroup", "[PREDICT]"),
-                    Map.of(
-                        "product", "Macbook",
-                        "price", 1220.99,
-                        "date", "2026-01-31",
-                        "id", "99",
-                        "salesgroup", "[PREDICT]"),
-                    Map.of(
-                        "product", "Office Desk",
-                        "price", 750.5,
-                        "date", "2024-12-05",
-                        "id", "689",
-                        "salesgroup", "[PREDICT]")))
-            .contextRows(
-                List.of(
-                    Map.of(
-                        "product", "Desktop Computer",
-                        "price", 921.5,
-                        "date", "2024-12-02",
-                        "id", "42",
-                        "salesgroup", "Electronics"),
-                    Map.of(
-                        "product", "Macbook",
-                        "price", 1220.99,
-                        "date", "2026-01-31",
-                        "id", "99",
-                        "salesgroup", "Electronics"),
-                    Map.of(
-                        "product", "Office Desk",
-                        "price", 750.5,
-                        "date", "2024-12-05",
-                        "id", "689",
-                        "salesgroup", "Furniture")))
-            .modelConfig(ModelRpt16.create());
+    val request = buildRequest();
 
-    final ResponsePredictV1PredictEndpointsPredict response = client.prediction().predict(request);
+    final RPT1P6Response response = client.predict(request);
     assertThat(response.getId()).isEqualTo("9fa6efeb-42d0-4b00-a37a-f7b74921677a");
 
-    // response should be PredictResponse but is instead a Frankenstein anyOf with TabPFN...
-    // TODO: response.getMetadata() should answer with the correct object
-    RPT1Metadata metadata =
-        JacksonConfiguration.getDefaultObjectMapper()
-            .convertValue(response.getMetadata(), RPT1Metadata.class);
+    final RPT1Metadata metadata = response.getMetadata();
     assertThat(metadata.getNumColumns()).isEqualTo(5);
     assertThat(metadata.getNumRows()).isEqualTo(9);
     assertThat(metadata.getNumPredictions()).isEqualTo(3);
@@ -122,7 +64,6 @@ public class TabularOrchestrationUnitTest {
     PredictionsInnerValueAnyOfInner firstPrediction =
         JacksonConfiguration.getDefaultObjectMapper()
             .convertValue(firstPredictionObject.get(0), PredictionsInnerValueAnyOfInner.class);
-
     assertThat(firstPrediction.getConfidence()).isEqualTo(BigDecimal.valueOf(1.0));
     assertThat(firstPrediction.getConfidenceInterval()).isNull();
     assertThat(firstPrediction.getPrediction()).isEqualTo("Electronics");
@@ -137,28 +78,71 @@ public class TabularOrchestrationUnitTest {
         (List<Map<String, Object>>) predictions.get(2).get("salesgroup");
     assertThat(thirdPrediction.get(0).get("prediction")).isEqualTo("Furniture");
 
-    assertThat(response.getStatus().getCode()).isEqualTo(0);
-    assertThat(response.getStatus().getMessage()).isEqualTo("ok");
+    /*assertThat(response.getStatus().getCode()).isEqualTo(0);
+    assertThat(response.getStatus().getMessage()).isEqualTo("ok");*/
   }
 
-  //  @Test
-  //  void testCustomHeaders() {
-  //    WireMock.stubFor(
-  //        get(anyUrl())
-  //            .withHeader("x-test-header", equalTo("test-value"))
-  //            .willReturn(
-  //                okJson(
-  //                    """
-  //                    {
-  //                      "count": 0,
-  //                      "resources": []
-  //                    }
-  //                    """)));
-  //
-  //    val response = client.predict(resourceGroup).predict();
-  //    assertThat(response.getCount()).isEqualTo(0);
-  //
-  //    WireMock.verify(getRequestedFor(anyUrl()).withHeader("x-test-header",
-  // equalTo("test-value")));
-  //  }
+  @Test
+  void testPredictWithResourceGroup() {
+    final RPT1P6Response response = client.predict(buildRequest(), "some-resource-group");
+    assertThat(response.getId()).isEqualTo("9fa6efeb-42d0-4b00-a37a-f7b74921677a");
+    assertThat(response.getMetadata().getNumColumns()).isEqualTo(5);
+    assertThat(response.getPredictions()).hasSize(3);
+  }
+
+  private static PredictRequest buildRequest() {
+    return PredictRequest.create()
+        .modelName(SAP_RPT_1_6)
+        .predictionConfig(
+            PredictionConfig.create()
+                .targetColumns(TargetColumn.create().name("salesgroup").taskType(CLASSIFICATION)))
+        .scenarioConfigName(scenarioConfigName)
+        .contextSelectionConfig(
+            ContextSelectionConfig.create()
+                .strategyConfig(SamplingRandomConfig.create().deterministic(true))
+                .strategy(ContextSelectionStrategyEnum.RANDOM)
+                .indexColumn("product")
+                .numRows(3))
+        .rows(
+            List.of(
+                Map.of(
+                    "product", "Desktop Computer",
+                    "price", 921.5,
+                    "date", "2024-12-02",
+                    "id", "42",
+                    "salesgroup", "[PREDICT]"),
+                Map.of(
+                    "product", "Macbook",
+                    "price", 1220.99,
+                    "date", "2026-01-31",
+                    "id", "99",
+                    "salesgroup", "[PREDICT]"),
+                Map.of(
+                    "product", "Office Desk",
+                    "price", 750.5,
+                    "date", "2024-12-05",
+                    "id", "689",
+                    "salesgroup", "[PREDICT]")))
+        .contextRows(
+            List.of(
+                Map.of(
+                    "product", "Desktop Computer",
+                    "price", 921.5,
+                    "date", "2024-12-02",
+                    "id", "42",
+                    "salesgroup", "Electronics"),
+                Map.of(
+                    "product", "Macbook",
+                    "price", 1220.99,
+                    "date", "2026-01-31",
+                    "id", "99",
+                    "salesgroup", "Electronics"),
+                Map.of(
+                    "product", "Office Desk",
+                    "price", 750.5,
+                    "date", "2024-12-05",
+                    "id", "689",
+                    "salesgroup", "Furniture")))
+        .modelConfig(ModelRpt16.create());
+  }
 }

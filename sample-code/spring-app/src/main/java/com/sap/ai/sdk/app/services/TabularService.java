@@ -25,13 +25,12 @@ import com.sap.ai.sdk.context.registry.generated.model.ScenarioConfigurationName
 import com.sap.ai.sdk.context.registry.generated.model.TabularArtifactConfig;
 import com.sap.ai.sdk.context.registry.generated.model.TabularArtifactListResponse;
 import com.sap.ai.sdk.tabular.orchestration.TabularOrchestrationClient;
-import com.sap.ai.sdk.tabular.orchestration.generated.client.PredictApi;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ContextSelectionStrategyEnum;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.ModelRpt16;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionConfig;
-import com.sap.ai.sdk.tabular.orchestration.generated.model.ResponsePredictV1PredictEndpointsPredict;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.RPT1P6Response;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.SamplingRandomConfig;
 import com.sap.ai.sdk.tabular.orchestration.generated.model.TargetColumn;
 import com.sap.cloud.sdk.services.openapi.apache.core.OpenApiResponse;
@@ -67,7 +66,6 @@ public class TabularService {
       new ContextRegistryClient().tabularArtifacts();
   static final ScenarioConfigurationManagerApi SCENARIO_CONFIG_CLIENT =
       new ContextRegistryClient().scenarioConfiguration();
-  static final PredictApi PREDICT_CLIENT = new TabularOrchestrationClient().prediction();
 
   /** The test resource group for all tabular operations. */
   public static final String resourceGroup = "ai-sdk-java-e2e";
@@ -254,7 +252,7 @@ public class TabularService {
      * @return The prediction response.
      */
     @Nonnull
-    public ResponsePredictV1PredictEndpointsPredict predict() {
+    public RPT1P6Response predict() {
       val request =
           PredictRequest.create()
               .modelName(SAP_RPT_1_6)
@@ -310,7 +308,7 @@ public class TabularService {
                           "id", "689",
                           "salesgroup", "Furniture")))
               .modelConfig(ModelRpt16.create());
-      return PREDICT_CLIENT.predict(request);
+      return new TabularOrchestrationClient().predict(request);
     }
   }
 }

@@ -1,16 +1,21 @@
 package com.sap.ai.sdk.tabular.orchestration;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.annotations.Beta;
 import com.sap.ai.sdk.core.AiCoreService;
 import com.sap.ai.sdk.core.JacksonConfiguration;
-import com.sap.ai.sdk.tabular.orchestration.generated.client.PredictApi;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictRequest;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.RPT1P6Response;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
 import com.sap.cloud.sdk.cloudplatform.connectivity.Header;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpDestination;
 import com.sap.cloud.sdk.services.openapi.apache.apiclient.ApiClient;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.AccessLevel;
@@ -19,7 +24,7 @@ import lombok.experimental.Tolerate;
 import lombok.val;
 
 /**
- * Service class for the Context Registry APIs.
+ * Client for the Tabular AI Orchestration predict API.
  *
  * @since 2.1.0
  */
@@ -27,6 +32,7 @@ import lombok.val;
 @Beta
 public class TabularOrchestrationClient {
   @Nonnull private final AiCoreService service;
+  // TODO check if this is still needed
   @Nonnull private final String basePath;
   @Nonnull private final List<Header> customHeaders = new ArrayList<>();
 
@@ -52,36 +58,66 @@ public class TabularOrchestrationClient {
   }
 
   /**
-   * Get the Predict Client. This uses the resource group "default".
-   *
-   * @return The Predict Client.
+   * Build an {@link ApiClient} for the predict endpoint in the given resource group. Serialises
+   * empty collections (columns/contextColumns/contextRows) as absent rather than as empty {@code
+   * {}}/{@code []}, which the predict endpoint rejects.
    */
   @Nonnull
-  public PredictApi prediction() {
-    return prediction("default");
-  }
-
-  /**
-   * Get the Predict Client.
-   *
-   * @param resourceGroup The resource group to use for getting the tabular deployment and making
-   *     the prediction request.
-   * @return The Predict Client.
-   */
-  @Nonnull
-  public PredictApi prediction(@Nonnull final String resourceGroup) {
+  private ApiClient apiClient(@Nonnull final String resourceGroup) {
     final HttpDestination inferenceDestination =
         predictDestinationOverride != null
             ? predictDestinationOverride
             : service.getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID);
     val destination =
         DefaultHttpDestination.fromDestination(inferenceDestination).headers(customHeaders).build();
-    // Serialise empty collections (columns/contextColumns/contextRows) as absent rather than as
-    // empty {}/[], which the predict endpoint rejects.
     val mapper =
         JacksonConfiguration.getDefaultObjectMapper()
             .setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
-    return new PredictApi(ApiClient.create(destination).withObjectMapper(mapper));
+    return ApiClient.create(destination).withObjectMapper(mapper);
+  }
+
+  /**
+   * Run a prediction using the resource group "default".
+   *
+   * @param request the prediction request.
+   * @return the prediction response.
+   */
+  @Nonnull
+  public RPT1P6Response predict(@Nonnull final PredictRequest request) {
+    return predict(request, "default");
+  }
+
+  /**
+   * Run a prediction.
+   *
+   * <p>Posts the request to the predict endpoint and deserialises the response into {@link
+   * RPT1P6Response}. Unlike the generated predict client (whose return type follows the response
+   * {@code anyOf}), this fixes the response to the RPT schema so the metadata is directly readable.
+   *
+   * @param request The prediction request.
+   * @param resourceGroup The resource group to use for getting the tabular deployment and making
+   *     the prediction request.
+   * @return The prediction response.
+   */
+  @Nonnull
+  public RPT1P6Response predict(
+      @Nonnull final PredictRequest request, @Nonnull final String resourceGroup) {
+    final Map<String, String> headerParams = new HashMap<>();
+    return Objects.requireNonNull(
+        apiClient(resourceGroup)
+            .invokeAPI(
+                "/predict",
+                "POST",
+                new ArrayList<>(),
+                new ArrayList<>(),
+                "",
+                request,
+                headerParams,
+                new HashMap<>(),
+                "application/json",
+                "application/json",
+                new TypeReference<RPT1P6Response>() {}),
+        "Predict response was null");
   }
 
   /**
@@ -101,7 +137,8 @@ public class TabularOrchestrationClient {
   }
 
   /**
-   * Override the destination used for {@link #prediction()}, bypassing deployment resolution.
+   * Override the destination used for {@link #predict(PredictRequest)}, bypassing deployment
+   * resolution.
    *
    * <p>This is intended for testing purposes only.
    *
