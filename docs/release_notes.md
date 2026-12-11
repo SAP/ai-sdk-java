@@ -14,6 +14,8 @@
 
 - [Anthropic] Added `AiCoreAnthropicClient` for `messages()`.
 - [Orchestration] The Spring AI integration now supports SDK prompt templates via `OrchestrationChatOptions.mutate().promptTemplate(...)`, accepting both a local `PromptTemplate` (with input parameters, defaults, and JSON schema response) and a `PromptTemplate.reference()` to a template stored in the prompt registry.
+- [Tabular AI Orchestration] Added `TabularOrchestrationClient` in `com.sap.ai.sdk:tabular-orchestration` for tabular predictions.
+- [Context Registry] Added `ContextRegistryClient` in `com.sap.ai.sdk:context-registry` for setting up tabular predictions.
 
 ### 📈 Improvements
 

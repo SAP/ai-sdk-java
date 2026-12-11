@@ -25,6 +25,8 @@ on:
           - prompt-registry
           - sap-rpt
           - batch
+          - tabular-orchestration
+          - context-registry
         default: orchestration
       ref:
         description: 'Branch or tag to checkout the spec file from'
