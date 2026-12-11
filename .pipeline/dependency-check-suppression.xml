@@ -67,4 +67,8 @@
     <notes><![CDATA[CVE-2026-59417 affects spring-ai-model < 2.0. 1.1.8 is the last 1.x release; no fix available without Spring AI 2 migration.]]></notes>
     <cve>CVE-2026-59417</cve>
   </suppress>
+  <suppress>
+    <notes><![CDATA[CVE-2026-142546: There is no public information out yet. OWASP flags jackson-databind which does not yet have a version above 2.23.0.]]></notes>
+    <cve>CVE-2026-142546</cve>
+  </suppress>
 </suppressions>
