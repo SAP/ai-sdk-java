@@ -2,8 +2,8 @@ name: "End-to-end Tests"
 on:
   workflow_dispatch:
   schedule:
-    - cron: 15 1 * * MON-FRI # v1, runs one hour before main
-    - cron: 15 2 * * MON-FRI # main
+    - cron: 15 20 * * MON-FRI # v1, runs one hour before main
+    - cron: 15 21 * * MON-FRI # main
 
 env:
   MVN_MULTI_THREADED_ARGS: --batch-mode --no-transfer-progress --fail-at-end --show-version --threads 1C
@@ -17,10 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         branch: [ v1, main ]
-        environment: [ canary, production ]
-        exclude:
-          - environment: production
-            # secret-name: AI_CORE_PRODUCTION
+        environment: [ canary ]
         include:
           - environment: canary
             secret-name: AI_CORE_CANARY
@@ -51,7 +48,7 @@ jobs:
 
       - name: "Setup java"
         if: steps.filter.outputs.run == 'true'
-        uses: actions/setup-java@v6.2.0
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: "sapmachine"
           java-version: ${{ env.JAVA_VERSION }}
@@ -69,8 +66,6 @@ jobs:
         run: |
           if [ "${{ matrix.environment }}" = "canary" ]; then
               export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_CANARY }}'
-          else
-              export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_PRODUCTION }}'
           fi
           
           MVN_ARGS="${{ env.MVN_MULTI_THREADED_ARGS }} surefire:test -pl :spring-app -DskipTests=false"
@@ -97,7 +92,6 @@ jobs:
           fi
         env:
           # See "End-to-end test application instructions" on the README.md to update the secret
-          AI_CORE_PRODUCTION: ${{ secrets.production }}
           AI_CORE_CANARY: ${{ secrets.canary }}
 
       - name: "Start Application Locally"
@@ -105,8 +99,6 @@ jobs:
         run: |
           if [ "${{ matrix.environment }}" = "canary" ]; then
               export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_CANARY }}'
-          else
-              export AICORE_SERVICE_KEY='${{ secrets.AI_CORE_PRODUCTION }}'
           fi
           
           cd sample-code/spring-app
@@ -124,7 +116,6 @@ jobs:
           done
         env:
           # See "End-to-end test application instructions" on the README.md to update the secret
-          AI_CORE_PRODUCTION: ${{ secrets.production }}
           AI_CORE_CANARY: ${{ secrets.canary }}
 
       - name: "Health Check"
@@ -138,7 +129,7 @@ jobs:
 
       - name: "Slack Notification"
         if: failure() && steps.filter.outputs.run == 'true'
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK }}
           webhook-type: incoming-webhook

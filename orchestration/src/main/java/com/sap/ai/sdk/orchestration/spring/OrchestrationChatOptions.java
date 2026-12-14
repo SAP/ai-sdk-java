@@ -12,6 +12,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.ai.sdk.orchestration.LocalPromptTemplate;
 import com.sap.ai.sdk.orchestration.OrchestrationModuleConfig;
+import com.sap.ai.sdk.orchestration.PromptTemplate;
 import com.sap.ai.sdk.orchestration.ResponseJsonSchema;
 import com.sap.ai.sdk.orchestration.model.ChatCompletionTool;
 import com.sap.ai.sdk.orchestration.model.ChatCompletionTool.TypeEnum;
@@ -60,13 +61,15 @@ public class OrchestrationChatOptions
 
   @Nullable private final String outputSchema;
 
+  @Nullable private final PromptTemplate promptTemplate;
+
   /**
    * Creates options from an orchestration config, with no tools or fallback configs.
    *
    * @param config the orchestration module config to use.
    */
   public OrchestrationChatOptions(@Nonnull final OrchestrationModuleConfig config) {
-    this(config, List.of(), List.of(), Set.of(), Map.of(), null);
+    this(config, List.of(), List.of(), Set.of(), Map.of(), null, null);
   }
 
   private OrchestrationChatOptions(
@@ -75,13 +78,15 @@ public class OrchestrationChatOptions
       @Nonnull final List<ToolCallback> toolCallbacks,
       @Nonnull final Set<String> toolNames,
       @Nonnull final Map<String, Object> toolContext,
-      @Nullable final String outputSchema) {
+      @Nullable final String outputSchema,
+      @Nullable final PromptTemplate promptTemplate) {
     this.config = config;
     this.fallbackConfigs = fallbackConfigs;
     this.toolCallbacks = toolCallbacks;
     this.toolNames = toolNames;
     this.toolContext = toolContext;
     this.outputSchema = outputSchema;
+    this.promptTemplate = promptTemplate;
   }
 
   /**
@@ -214,6 +219,7 @@ public class OrchestrationChatOptions
     @Nonnull private final Map<String, Object> paramOverrides = new LinkedHashMap<>();
     @Nullable private List<OrchestrationModuleConfig> fallbackConfigs;
     @Nullable private String outputSchema;
+    @Nullable private PromptTemplate promptTemplate;
 
     private Builder(@Nonnull final OrchestrationChatOptions source) {
       this.source = source;
@@ -222,6 +228,7 @@ public class OrchestrationChatOptions
       this.toolContext = Map.copyOf(source.getToolContext());
       this.fallbackConfigs = List.copyOf(source.getFallbackConfigs());
       this.outputSchema = source.getOutputSchema();
+      this.promptTemplate = source.getPromptTemplate();
     }
 
     @Override
@@ -244,6 +251,7 @@ public class OrchestrationChatOptions
         result.modelName = that.modelName;
         result.paramOverrides.putAll(that.paramOverrides);
         result.outputSchema = that.outputSchema;
+        result.promptTemplate = that.promptTemplate;
         return result;
       }
       return this;
@@ -319,6 +327,20 @@ public class OrchestrationChatOptions
       return this;
     }
 
+    /**
+     * Sets the SDK prompt template to use instead of building one from the Spring AI messages.
+     * Supports both {@link com.sap.ai.sdk.orchestration.LocalPromptTemplate} and {@link
+     * com.sap.ai.sdk.orchestration.PromptTemplateReference}.
+     *
+     * @param template the prompt template to use.
+     * @return this builder.
+     */
+    @Nonnull
+    public Builder promptTemplate(@Nullable final PromptTemplate template) {
+      this.promptTemplate = template;
+      return this;
+    }
+
     @Override
     @Nonnull
     public Builder presencePenalty(@Nullable final Double v) {
@@ -381,7 +403,8 @@ public class OrchestrationChatOptions
           toolCallbacks,
           toolNames,
           toolContext,
-          outputSchema);
+          outputSchema,
+          promptTemplate);
     }
   }
 

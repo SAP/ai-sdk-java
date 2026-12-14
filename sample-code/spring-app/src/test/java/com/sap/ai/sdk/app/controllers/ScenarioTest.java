@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sap.ai.sdk.core.model.AiModelBaseData;
 import com.sap.ai.sdk.core.model.AiModelVersion;
+import com.sap.ai.sdk.foundationmodels.anthropic.AnthropicModel;
 import com.sap.ai.sdk.foundationmodels.openai.OpenAiModel;
 import com.sap.ai.sdk.foundationmodels.rpt.RptModel;
 import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
@@ -91,10 +92,9 @@ class ScenarioTest {
 
     val availableOrchestrationModels =
         aiModelList.stream()
-            .filter(
-                model ->
-                    model.getAllowedScenarios().stream()
-                        .anyMatch(scenario -> scenario.getScenarioId().equals("orchestration")))
+            .filter(model ->
+                model.getAllowedScenarios().stream()
+                    .anyMatch(scenario -> scenario.getScenarioId().equals("orchestration")))
             .filter(model -> !model.getModel().contains("embed"))
             .filter(model -> !internalOnlyModels.contains(model.getModel()))
             .filter(model -> !servedDeprecatedModels.contains(model.getModel()))
@@ -119,10 +119,9 @@ class ScenarioTest {
     // Gather models that are available but NOT allowed for orchestration scenario
     val nonOrchestrationModels =
         aiModelList.stream()
-            .filter(
-                model ->
-                    model.getAllowedScenarios().stream()
-                        .noneMatch(scenario -> scenario.getScenarioId().equals("orchestration")))
+            .filter(model ->
+                model.getAllowedScenarios().stream()
+                    .noneMatch(scenario -> scenario.getScenarioId().equals("orchestration")))
             .map(AiModelBaseData::getModel)
             .collect(Collectors.toSet());
     // intersect of both sets
@@ -192,6 +191,51 @@ class ScenarioTest {
     SoftAssertions softly = new SoftAssertions();
     for (val model : availableRptModels.entrySet()) {
       Boolean declaredDeprecated = declaredRptModelList.get(model.getKey());
+      softly
+          .assertThat(declaredDeprecated)
+          .withFailMessage(
+              "%s is deprecated:%s on AI Core but deprecated:%s in AI SDK",
+              model.getKey(), model.getValue(), declaredDeprecated)
+          .isEqualTo(model.getValue());
+    }
+    softly.assertAll();
+  }
+
+  @Test
+  @DisplayName(
+      "Declared Anthropic models must be superset of our AI Core account's available Anthropic models")
+  @SneakyThrows
+  void anthropicModelAvailability() {
+
+    // Gather AI Core's list of available Anthropic models
+    val aiModelList = new ScenarioController().getModels().getResources();
+
+    val availableAnthropicModels =
+        aiModelList.stream()
+            .filter(model -> model.getModel().contains("anthropic"))
+            .collect(
+                () -> new HashMap<String, Boolean>(),
+                (list, model) -> list.put(model.getModel(), isDeprecated(model)),
+                HashMap::putAll);
+
+    // Gather our declared Anthropic models
+    Field[] declaredFields = AnthropicModel.class.getFields();
+
+    // get the models from the AnthropicModel class
+    HashMap<String, Boolean> declaredAnthropicModelList = new HashMap<>();
+    for (Field field : declaredFields) {
+      if (field.getType().equals(AnthropicModel.class)) {
+        declaredAnthropicModelList.put(
+            ((AnthropicModel) field.get(null)).name(), field.isAnnotationPresent(Deprecated.class));
+      }
+    }
+
+    // Assert that the declared Anthropic models match the expected list
+    assertThat(declaredAnthropicModelList.keySet()).containsAll(availableAnthropicModels.keySet());
+
+    SoftAssertions softly = new SoftAssertions();
+    for (val model : availableAnthropicModels.entrySet()) {
+      Boolean declaredDeprecated = declaredAnthropicModelList.get(model.getKey());
       softly
           .assertThat(declaredDeprecated)
           .withFailMessage(

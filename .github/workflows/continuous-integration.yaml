@@ -30,7 +30,7 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
 
       - name: "Setup java"
-        uses: actions/setup-java@v6.2.0
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: "sapmachine"
           java-version: ${{ env.JAVA_VERSION }}
@@ -82,9 +82,15 @@ jobs:
           MVN_ARGS="${{ env.MVN_MULTI_THREADED_ARGS }} org.jacoco:jacoco-maven-plugin:prepare-agent surefire:test org.jacoco:jacoco-maven-plugin:report org.jacoco:jacoco-maven-plugin:check@default-check"
           mvn $MVN_ARGS
 
+      - name: "Check Minimal Dependencies"
+        run: |
+          FLOOR_DEP_PROPERTIES=$(cat floor-deps.properties | grep -v '^\s*#' | grep -v '^\s*$' | sed 's/^/-D/')
+          MVN_ARGS="${{ env.MVN_MULTI_THREADED_ARGS }} ${{ env.MVN_SKIP_CI_PLUGINS }} $FLOOR_DEP_PROPERTIES clean test -P floor-deps"
+          mvn $MVN_ARGS
+
       - name: "Slack Notification"
         if: ${{ github.ref == 'refs/heads/main' && failure() }}
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK }}
           webhook-type: incoming-webhook

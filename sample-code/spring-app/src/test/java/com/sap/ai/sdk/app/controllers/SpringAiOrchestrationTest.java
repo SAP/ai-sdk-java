@@ -33,8 +33,7 @@ class SpringAiOrchestrationTest {
     final var filledDeltaCount = new AtomicInteger(0);
     stream
         // foreach consumes all elements, closing the stream at the end
-        .forEach(
-        delta -> {
+        .forEach(delta -> {
           final var text = delta.getResult().getOutput().getText();
           if (text != null && !text.isEmpty()) {
             filledDeltaCount.incrementAndGet();
@@ -49,6 +48,20 @@ class SpringAiOrchestrationTest {
   @Test
   void testTemplate() {
     ChatResponse response = service.template();
+    assertThat(response).isNotNull();
+    assertThat(response.getResult().getOutput().getText()).isNotEmpty();
+  }
+
+  @Test
+  void testTemplateWithInputParameters() {
+    ChatResponse response = service.templateWithInputParameters();
+    assertThat(response).isNotNull();
+    assertThat(response.getResult().getOutput().getText()).isNotEmpty();
+  }
+
+  @Test
+  void testTemplateReference() {
+    ChatResponse response = service.templateReference();
     assertThat(response).isNotNull();
     assertThat(response.getResult().getOutput().getText()).isNotEmpty();
   }

@@ -860,6 +860,35 @@
                     </div>
                     <div class="card-body">
                         <div class="d-flex align-items-center">
+                            <img src="Anthropic-Logo.svg" alt="Anthropic Logo" height="15" class="me-2 mb-1">
+                        </div>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div class="info-tooltip">
+                                    <button type="submit" formaction="/anthropic/sendMessage"
+                                            class="link-offset-2-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover endpoint">
+                                        <code>/anthropic/sendMessage</code>
+                                    </button>
+                                    <div class="tooltip-content">
+                                        Initiate new chat by sending message to Anthropic Claude.
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="info-tooltip">
+                                    <button type="submit" formaction="/anthropic/sendMessageStreamResponse"
+                                            class="link-offset-2-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover endpoint">
+                                        <code>/anthropic/sendMessageStreamResponse</code>
+                                    </button>
+                                    <div class="tooltip-content">
+                                        Initiate new chat by sending message to Anthropic Claude. Stream response.
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
                             <img src="Open-AI-Logo.svg" alt="OpenAI Logo" class="me-1 mb-1">
                             <h5 class="mb-1">OpenAI</h5>
                         </div>
@@ -1151,6 +1180,33 @@
                             <li class="list-group-item">
                                 <div class="info-tooltip">
                                     <button type="submit"
+                                            formaction="/spring-ai-orchestration/templateWithInputParameters"
+                                            class="link-offset-2-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover endpoint">
+                                        <code>/spring-ai-orchestration/templateWithInputParameters</code>
+                                    </button>
+                                    <div class="tooltip-content">
+                                        Chat request using an SDK prompt template with input
+                                        parameters and a JSON schema response format via Spring AI.
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="info-tooltip">
+                                    <button type="submit"
+                                            formaction="/spring-ai-orchestration/templateReference"
+                                            class="link-offset-2-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover endpoint">
+                                        <code>/spring-ai-orchestration/templateReference</code>
+                                    </button>
+                                    <div class="tooltip-content">
+                                        Chat request using a prompt template stored in the prompt
+                                        registry, referenced by scenario, name, and version, via
+                                        Spring AI.
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="info-tooltip">
+                                    <button type="submit"
                                             formaction="/spring-ai-orchestration/masking"
                                             class="link-offset-2-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover endpoint">
                                         <code>/spring-ai-orchestration/masking</code>
@@ -1352,7 +1408,7 @@
                         The Document Grounding API offers additional context for enhancing your
                         Orchestration LLM calls.
                         For more information, check the <a
-                            href="https://wiki.one.int.sap/wiki/display/AI/Consume+Grounding+via+GenAI+Hub"
+                            href="https://help.sap.com/docs/sap-ai-core/generative-ai/grounding-035c455a5a424697b60f4a24b6d791fe"
                             target="_blank">Wiki</a>
                     </div>
                     <div class="card-body">
@@ -1534,7 +1590,7 @@
                         Batch API calls together to reduce the number of HTTP connections your
                         client has to make.
                         For more information, check the <a
-                            href="https://github.tools.sap/AI/llm-batch-service"
+                            href="https://help.sap.com/docs/sap-ai-core/generative-ai/batch-consumption"
                             target="_blank">Batch API Documentation</a>
                     </div>
                     <div class="card-body">

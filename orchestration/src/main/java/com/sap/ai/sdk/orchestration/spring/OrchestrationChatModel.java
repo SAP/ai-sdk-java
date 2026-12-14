@@ -9,6 +9,7 @@ import com.sap.ai.sdk.orchestration.OrchestrationChatCompletionDelta;
 import com.sap.ai.sdk.orchestration.OrchestrationClient;
 import com.sap.ai.sdk.orchestration.OrchestrationModuleConfig;
 import com.sap.ai.sdk.orchestration.PromptTemplate;
+import com.sap.ai.sdk.orchestration.PromptTemplateReference;
 import com.sap.ai.sdk.orchestration.SystemMessage;
 import com.sap.ai.sdk.orchestration.ToolMessage;
 import com.sap.ai.sdk.orchestration.UserMessage;
@@ -75,7 +76,7 @@ public class OrchestrationChatModel implements ChatModel {
   public ChatResponse call(@Nonnull final Prompt prompt) {
     if (prompt.getOptions() instanceof OrchestrationChatOptions options) {
 
-      val orchestrationPrompt = options.applyTo(toPromptTemplate(prompt));
+      val orchestrationPrompt = resolveTemplate(prompt, options);
 
       return new OrchestrationSpringChatResponse(
           client
@@ -96,17 +97,16 @@ public class OrchestrationChatModel implements ChatModel {
 
     if (prompt.getOptions() instanceof OrchestrationChatOptions options) {
 
-      val orchestrationPrompt = options.applyTo(toPromptTemplate(prompt));
+      val orchestrationPrompt = resolveTemplate(prompt, options);
       final Flux<OrchestrationChatCompletionDelta> flux =
-          Flux.fromStream(
-              () ->
-                  client
-                      .chatCompletion()
-                      .config(
-                          options.getConfig(),
-                          options.getFallbackConfigs().toArray(OrchestrationModuleConfig[]::new))
-                      .promptTemplate(orchestrationPrompt)
-                      .executeStreamDeltas());
+          Flux.fromStream(() ->
+              client
+                  .chatCompletion()
+                  .config(
+                      options.getConfig(),
+                      options.getFallbackConfigs().toArray(OrchestrationModuleConfig[]::new))
+                  .promptTemplate(orchestrationPrompt)
+                  .executeStreamDeltas());
       return flux.map(OrchestrationSpringChatDelta::new);
     }
     throw new IllegalArgumentException(
@@ -120,6 +120,23 @@ public class OrchestrationChatModel implements ChatModel {
       throw new IllegalArgumentException("A prompt is required. Pass at least one message.");
     }
     return PromptTemplate.create(messages[0], Arrays.copyOfRange(messages, 1, messages.length));
+  }
+
+  @Nonnull
+  private PromptTemplate resolveTemplate(
+      @Nonnull final Prompt prompt, @Nonnull final OrchestrationChatOptions options) {
+    final PromptTemplate configured = options.getPromptTemplate();
+    if (configured instanceof LocalPromptTemplate local) {
+      // Use the SDK template directly; Spring AI messages are ignored
+      return options.applyTo(local);
+    }
+    if (configured instanceof PromptTemplateReference ref) {
+      // References are opaque as tools/schema injection is not supported.
+      // Spring AI messages are dropped when a reference is configured.
+      return ref;
+    }
+    // No configured template: build from Spring AI messages
+    return options.applyTo(toPromptTemplate(prompt));
   }
 
   @Nonnull
@@ -147,10 +164,9 @@ public class OrchestrationChatModel implements ChatModel {
               case TOOL:
                 val toolResponses = ((ToolResponseMessage) msg).getResponses();
                 yield toolResponses.stream()
-                    .map(
-                        r ->
-                            (com.sap.ai.sdk.orchestration.Message)
-                                new ToolMessage(r.id(), r.responseData()))
+                    .map(r ->
+                        (com.sap.ai.sdk.orchestration.Message)
+                            new ToolMessage(r.id(), r.responseData()))
                     .toList();
             };
     return messages.stream()
