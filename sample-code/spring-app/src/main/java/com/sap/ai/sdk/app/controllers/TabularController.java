@@ -3,6 +3,7 @@ package com.sap.ai.sdk.app.controllers;
 import static com.sap.ai.sdk.app.services.TabularService.artifactName;
 import static com.sap.ai.sdk.app.services.TabularService.dataDestinationName;
 import static com.sap.ai.sdk.app.services.TabularService.scenarioConfigName;
+import static com.sap.ai.sdk.tabular.orchestration.TabularOrchestrationClient.getPredictions;
 
 import com.sap.ai.sdk.app.services.TabularService.ArtifactService;
 import com.sap.ai.sdk.app.services.TabularService.DataDestinationService;
@@ -18,9 +19,10 @@ import com.sap.ai.sdk.context.registry.generated.model.ObjectStoreDataDestinatio
 import com.sap.ai.sdk.context.registry.generated.model.ReferenceDefinition;
 import com.sap.ai.sdk.context.registry.generated.model.ScenarioConfigurationObject;
 import com.sap.ai.sdk.context.registry.generated.model.TabularArtifactDetails;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionsInnerValueAnyOfInner;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +41,6 @@ import org.springframework.web.bind.annotation.RestController;
  * and {@code CSNDefinition} are interfaces. Jackson cannot serialize these interfaces to JSON. This
  * is a known issue in the generated code, not a bug in Spring or Jackson.
  */
-@Slf4j
 @RestController
 @SuppressWarnings("unused")
 @RequestMapping("/tabular")
@@ -157,26 +158,13 @@ class TabularController {
       return response.toMap();
     }
     val predictions =
-        response.getPredictions().stream()
-            .map(TabularController::extractSalesGroupPredictions)
+        IntStream.range(0, response.getPredictions().size())
+            .mapToObj(row ->
+                getPredictions(response, row, "salesgroup").stream()
+                    .map(PredictionsInnerValueAnyOfInner::getPrediction)
+                    .toList())
             .toList();
     return "Predictions: " + predictions;
-  }
-
-  /**
-   * Get the predicted values for "salesgroup" from one prediction row.
-   *
-   * @param row One prediction row.
-   * @return The list of predicted values for "salesgroup".
-   */
-  @Nonnull
-  @SuppressWarnings("unchecked")
-  private static List<Object> extractSalesGroupPredictions(@Nonnull final Map<String, Object> row) {
-    val salesgroup = (List<Map<String, Object>>) row.get("salesgroup");
-    if (salesgroup == null) {
-      return List.of();
-    }
-    return salesgroup.stream().map(candidate -> candidate.get("prediction")).toList();
   }
 
   private static Map<String, Object> toMap(@Nonnull final GetDataDestination destination) {

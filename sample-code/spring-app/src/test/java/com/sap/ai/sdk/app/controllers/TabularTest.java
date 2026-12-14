@@ -1,6 +1,7 @@
 package com.sap.ai.sdk.app.controllers;
 
 import static com.sap.ai.sdk.context.registry.generated.model.HDLDataDestinationGetResponse.TypeEnum.HDL;
+import static com.sap.ai.sdk.tabular.orchestration.TabularOrchestrationClient.getPredictions;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sap.ai.sdk.app.services.TabularService.ArtifactService;
@@ -130,5 +131,9 @@ class TabularTest {
   void testPredict() {
     val response = predictionService.predict();
     assertThat(response.getPredictions()).isNotEmpty();
+    assertThat(response.getMetadata().getNumQueryRows())
+        .isEqualTo(response.getPredictions().size());
+    assertThat(getPredictions(response, 0, "salesgroup")).isNotEmpty();
+    assertThat(response.getStatus().getCode()).isZero();
   }
 }
