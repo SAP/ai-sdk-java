@@ -144,6 +144,10 @@
       <artifactId>anthropic</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.sap.ai.sdk.foundationmodels</groupId>
+      <artifactId>tabpfn</artifactId>
+    </dependency>
+    <dependency>
       <groupId>com.anthropic</groupId>
       <artifactId>anthropic-java-core</artifactId>
     </dependency>
