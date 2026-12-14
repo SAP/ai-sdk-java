@@ -96,19 +96,19 @@ class SapAnthropicHttpClient implements HttpClient {
       }
     }
 
-    try (var requestBody = request.body()) {
-      if (requestBody != null) {
-        try (var outputStream = new ByteArrayOutputStream()) {
-          requestBody.writeTo(outputStream);
-          final var bodyBytes = transformBody(outputStream.toByteArray());
-          final var contentType =
-              requestBody.contentType() != null
-                  ? ContentType.parse(requestBody.contentType())
-                  : ContentType.APPLICATION_JSON;
-          apacheRequest.setEntity(new ByteArrayEntity(bodyBytes, contentType));
-        } catch (final IOException e) {
-          throw new ClientException("Failed to read Anthropic request body", e);
-        }
+    final var bodyOpt = request.body();
+    if (bodyOpt.isPresent()) {
+      try (var requestBody = bodyOpt.get();
+          var outputStream = new ByteArrayOutputStream()) {
+        requestBody.writeTo(outputStream);
+        final var bodyBytes = transformBody(outputStream.toByteArray());
+        final var contentType =
+            requestBody.contentType() != null
+                ? ContentType.parse(requestBody.contentType())
+                : ContentType.APPLICATION_JSON;
+        apacheRequest.setEntity(new ByteArrayEntity(bodyBytes, contentType));
+      } catch (final IOException e) {
+        throw new ClientException("Failed to read Anthropic request body", e);
       }
     }
 
