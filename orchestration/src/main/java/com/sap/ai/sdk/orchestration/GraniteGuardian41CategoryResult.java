@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 /** The result of a single Granite Guardian 4.1 category check. */
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class GraniteGuardian41CategoryResult {
+class GraniteGuardian41CategoryResult {
 
   /** Whether this category was detected. */
   @JsonProperty("verdict")

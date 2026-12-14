@@ -13,7 +13,7 @@
   | Aspect | Before | After |
   | --- | --- | --- |
   | Filter class | `LlamaGuardFilter` | `GraniteGuardianFilter` |
-  | Filter config model | `LlamaGuard38b` | `GraniteGuardian41` with `GraniteGuardian41Categories` |
+  | Filter class | `new LlamaGuardFilter().config(LlamaGuard38b.create());` | `new GraniteGuardianFilter().config(GraniteGuardian41.create().categories(GraniteGuardian41Categories.create()));` |
   | Exception accessor | `e.getLlamaGuard38b()` | `e.getGraniteGuardian41()` |
 
 ### ✨ New Functionality

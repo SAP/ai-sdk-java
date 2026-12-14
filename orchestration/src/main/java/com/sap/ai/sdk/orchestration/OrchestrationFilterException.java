@@ -54,10 +54,8 @@ public class OrchestrationFilterException extends OrchestrationClientException {
   @Nullable
   public GraniteGuardian41FilterResult getGraniteGuardian41() {
     return Optional.ofNullable(filterDetails.get("granite_guardian_4_1"))
-        .map(
-            obj ->
-                getOrchestrationObjectMapper()
-                    .convertValue(obj, GraniteGuardian41FilterResult.class))
+        .map(obj ->
+            getOrchestrationObjectMapper().convertValue(obj, GraniteGuardian41FilterResult.class))
         .orElse(null);
   }
 
