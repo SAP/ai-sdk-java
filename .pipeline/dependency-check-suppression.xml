@@ -27,4 +27,8 @@
     <packageUrl regex="true">^pkg:maven/org\.hdrhistogram/HdrHistogram.*$</packageUrl>
     <cve>CVE-2026-14686</cve>
   </suppress>
+  <suppress>
+    <notes><![CDATA[CVE-2026-142546: There is no public information out yet. OWASP flags jackson-databind which does not yet have a version above 2.23.0.]]></notes>
+    <cve>CVE-2026-142546</cve>
+  </suppress>
 </suppressions>
