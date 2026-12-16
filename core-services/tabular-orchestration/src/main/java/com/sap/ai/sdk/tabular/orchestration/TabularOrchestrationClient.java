@@ -155,7 +155,7 @@ public class TabularOrchestrationClient {
    * @throws IllegalArgumentException if the prediction data cannot be converted.
    */
   @Nonnull
-  @SuppressWarnings("PMD.PublicApiExposesModelType") // we consider model classes stable
+  @SuppressWarnings("PMD.PublicApiExposesModelType")
   public static List<PredictionsInnerValueAnyOfInner> getPredictions(
       @Nonnull final RPT1P6Response response,
       final int rowIndex,

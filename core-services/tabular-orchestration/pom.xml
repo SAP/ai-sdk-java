@@ -36,11 +36,11 @@
   </scm>
   <properties>
     <project.rootdir>${project.basedir}/../../</project.rootdir>
-    <coverage.complexity>62%</coverage.complexity>
-    <coverage.line>59%</coverage.line>
-    <coverage.instruction>43%</coverage.instruction>
+    <coverage.complexity>76%</coverage.complexity>
+    <coverage.line>89%</coverage.line>
+    <coverage.instruction>87%</coverage.instruction>
     <coverage.branch>50%</coverage.branch>
-    <coverage.method>71%</coverage.method>
+    <coverage.method>92%</coverage.method>
     <coverage.class>100%</coverage.class>
   </properties>
 
@@ -142,8 +142,9 @@
           <plugin>
             <groupId>com.sap.cloud.sdk.datamodel</groupId>
             <artifactId>openapi-generator-maven-plugin</artifactId>
-            <version>5.36.0-SNAPSHOT</version>
             <configuration>
+              <!-- remove skip when Cloud SDK 5.36.0 is released, the tabular orchestration client has been generated with the SNAPSHOT version -->
+              <skip>true</skip>
               <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
               <enableOneOfAnyOfGeneration>true</enableOneOfAnyOfGeneration>
               <compileScope>COMPILE</compileScope>

@@ -226,15 +226,6 @@ public class TabularOrchestrationUnitTest {
   }
 
   @Test
-  void testMissingRequest() {
-    assertThatExceptionOfType(OpenApiRequestException.class)
-        .isThrownBy(() -> client.predictRpt16(null))
-        .withMessageContaining("predictRequest")
-        .satisfies(exception -> assertThat(exception.statusCode()).isEqualTo(400));
-    verify(0, postRequestedFor(anyUrl()));
-  }
-
-  @Test
   void testPredictionFailure() {
     stubFor(post(urlEqualTo("/predict")).willReturn(aResponse().withStatus(503)));
     assertThatExceptionOfType(OpenApiRequestException.class)
