@@ -32,14 +32,13 @@ import lombok.val;
  * Client for predictions using the Tabular AI Orchestration service.
  *
  * <p>For example, {@code new TabularOrchestrationClient().predictRpt16(request)} returns an RPT 1.6
- * response. Use {@link #prediction(String)} to select a custom resource group.
+ * response. Use {@link #TabularOrchestrationClient(String)} to select a custom resource group.
  *
  * @since 2.1.0
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Beta
 public class TabularOrchestrationClient {
-  @Nonnull private final AiCoreService service;
   @Nonnull private final Supplier<HttpDestination> destinationSupplier;
   @Nonnull private final List<Header> customHeaders;
 
@@ -50,56 +49,38 @@ public class TabularOrchestrationClient {
 
   /** Default constructor. */
   public TabularOrchestrationClient() {
-    this(new AiCoreService());
+    this(AiCoreService.DEFAULT_RESOURCE_GROUP);
   }
 
   /**
-   * Constructor with custom AI Core service instance.
+   * Constructor with a resource group.
    *
-   * @param service The instance of AI Core service
+   * <p>The deployment is resolved lazily when making a prediction request.
+   *
+   * @param resourceGroup the resource group to use for fetching the tabular service instance.
    */
-  public TabularOrchestrationClient(final @Nonnull AiCoreService service) {
-    this(
-        service,
-        () -> service.getInferenceDestination().forScenario(PREDICT_SCENARIO_ID),
-        List.of());
+  public TabularOrchestrationClient(final @Nonnull String resourceGroup) {
+    final var service = new AiCoreService();
+    this.destinationSupplier =
+        () -> service.getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID);
+    this.customHeaders = List.of();
   }
 
   /**
    * Constructor with an inference destination pointing to a tabular deployment.
    *
-   * <p>Use {@link #predictRpt16(PredictRequest)} directly to use this destination. Calling {@link
-   * #prediction(String)} selects another deployment through the default AI Core service instead.
+   * <p>The destination must point to an inference deployment, not the AI Core service base URL.
+   * Deployment discovery is bypassed. For a custom AI Core service, resolve its destination first:
+   *
+   * <pre>{@code
+   * new TabularOrchestrationClient(
+   *     service.getInferenceDestination("custom-rg").forScenario("tabular-orchestration"));
+   * }</pre>
    *
    * @param destination the inference destination, including its resource group header.
    */
   public TabularOrchestrationClient(@Nonnull final HttpDestination destination) {
-    this(new AiCoreService(), () -> destination, List.of());
-  }
-
-  /**
-   * Get a prediction client using the resource group "default".
-   *
-   * @return The Predict Client.
-   */
-  @Nonnull
-  public TabularOrchestrationClient prediction() {
-    return prediction("default");
-  }
-
-  /**
-   * Get a prediction client for the given resource group.
-   *
-   * @param resourceGroup The resource group to use for getting the tabular deployment and making
-   *     the prediction request.
-   * @return The Predict Client.
-   */
-  @Nonnull
-  public TabularOrchestrationClient prediction(@Nonnull final String resourceGroup) {
-    return new TabularOrchestrationClient(
-        service,
-        () -> service.getInferenceDestination(resourceGroup).forScenario(PREDICT_SCENARIO_ID),
-        customHeaders);
+    this(() -> destination, List.of());
   }
 
   /**
@@ -107,6 +88,8 @@ public class TabularOrchestrationClient {
    *
    * <p>The resource group header is supplied automatically by the inference destination. The
    * request must select an RPT model with a native RPT 1.6-compatible response format.
+   *
+   * <p><b>Note: Unstable API that most likely will be removed in future versions.</b>
    *
    * @param predictRequest the prediction request.
    * @return the prediction response, including typed metadata and status.
@@ -194,6 +177,6 @@ public class TabularOrchestrationClient {
       @Nonnull final String key, @Nonnull final String value) {
     val headers = new ArrayList<>(customHeaders);
     headers.add(new Header(key, value));
-    return new TabularOrchestrationClient(service, destinationSupplier, headers);
+    return new TabularOrchestrationClient(destinationSupplier, headers);
   }
 }

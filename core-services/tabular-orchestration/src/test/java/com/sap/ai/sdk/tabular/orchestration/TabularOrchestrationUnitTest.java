@@ -30,6 +30,9 @@ import java.util.Map;
 import lombok.val;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mockito;
 
 @WireMockTest
 public class TabularOrchestrationUnitTest {
@@ -174,55 +177,46 @@ public class TabularOrchestrationUnitTest {
             .withHeader("x-second-header", absent()));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {AiCoreService.DEFAULT_RESOURCE_GROUP, "custom-group"})
+  void testResourceGroupSelection(final String resourceGroup, final WireMockRuntimeInfo server) {
+    val destination =
+        DefaultHttpDestination.builder(server.getHttpBaseUrl())
+            .property("URL.headers.AI-Resource-Group", resourceGroup)
+            .build();
+    val builder = Mockito.mock(AiCoreService.InferenceDestinationBuilder.class);
+    Mockito.when(builder.forScenario("tabular-orchestration")).thenReturn(destination);
+
+    try (var services =
+        Mockito.mockConstruction(
+            AiCoreService.class,
+            (service, context) ->
+                Mockito.when(service.getInferenceDestination(resourceGroup)).thenReturn(builder))) {
+      val resourceGroupClient =
+          resourceGroup.equals(AiCoreService.DEFAULT_RESOURCE_GROUP)
+              ? new TabularOrchestrationClient()
+              : new TabularOrchestrationClient(resourceGroup);
+      Mockito.verifyNoInteractions(services.constructed().get(0), builder);
+
+      assertThat(resourceGroupClient.predictRpt16(createRequest()).getPredictions()).hasSize(3);
+      verify(
+          postRequestedFor(urlEqualTo("/predict"))
+              .withHeader("AI-Resource-Group", equalTo(resourceGroup)));
+    }
+  }
+
   @Test
-  void testResourceGroupSelection(final WireMockRuntimeInfo server) {
-    stubFor(
-        get(urlPathEqualTo("/v2/lm/deployments"))
-            .willReturn(
-                okJson(
-                    """
-                    {"count":1,"resources":[
-                      {"id":"tabular","scenarioId":"tabular-orchestration","status":"RUNNING"}
-                    ]}
-                    """)));
-    stubFor(
-        post(urlEqualTo("/v2/inference/deployments/tabular/predict"))
-            .willReturn(okJson("{\"id\":\"prediction\",\"predictions\":[]}")));
-    val service =
-        new AiCoreService()
-            .withBaseDestination(
-                DefaultHttpDestination.builder(server.getHttpBaseUrl() + "/v2/").build());
-    val defaultClient = new TabularOrchestrationClient(service);
-    val customClient =
-        defaultClient
-            .withHeader("x-first-header", "first")
-            .prediction("custom-group")
-            .withHeader("x-custom", "value");
+  void testExplicitDestinationDoesNotCreateService(final WireMockRuntimeInfo server) {
+    try (var services = Mockito.mockConstruction(AiCoreService.class)) {
+      val destinationClient =
+          new TabularOrchestrationClient(
+                  DefaultHttpDestination.builder(server.getHttpBaseUrl()).build())
+              .withHeader("x-custom", "value");
 
-    verify(0, getRequestedFor(urlPathEqualTo("/v2/lm/deployments")));
-    verify(0, postRequestedFor(anyUrl()));
-
-    assertThat(customClient.predictRpt16(createRequest()).getId()).isEqualTo("prediction");
-    assertThat(defaultClient.predictRpt16(createRequest()).getId()).isEqualTo("prediction");
-    assertThat(customClient.prediction().predictRpt16(createRequest()).getId())
-        .isEqualTo("prediction");
-
-    verify(
-        getRequestedFor(urlPathEqualTo("/v2/lm/deployments"))
-            .withHeader("AI-Resource-Group", equalTo("custom-group")));
-    verify(
-        getRequestedFor(urlPathEqualTo("/v2/lm/deployments"))
-            .withHeader("AI-Resource-Group", equalTo("default")));
-    verify(
-        1,
-        postRequestedFor(urlEqualTo("/v2/inference/deployments/tabular/predict"))
-            .withHeader("AI-Resource-Group", equalTo("custom-group"))
-            .withHeader("x-first-header", equalTo("first"))
-            .withHeader("x-custom", equalTo("value")));
-    verify(
-        2,
-        postRequestedFor(urlEqualTo("/v2/inference/deployments/tabular/predict"))
-            .withHeader("AI-Resource-Group", equalTo("default")));
+      assertThat(destinationClient.predictRpt16(createRequest()).getPredictions()).hasSize(3);
+      assertThat(services.constructed()).isEmpty();
+      verify(postRequestedFor(urlEqualTo("/predict")).withHeader("x-custom", equalTo("value")));
+    }
   }
 
   @Test

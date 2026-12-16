@@ -66,8 +66,7 @@ public class TabularService {
       new ContextRegistryClient().tabularArtifacts();
   static final ScenarioConfigurationManagerApi SCENARIO_CONFIG_CLIENT =
       new ContextRegistryClient().scenarioConfiguration();
-  static final TabularOrchestrationClient PREDICT_CLIENT =
-      new TabularOrchestrationClient().prediction();
+  static final TabularOrchestrationClient PREDICT_CLIENT = new TabularOrchestrationClient();
 
   /** The test resource group for all tabular operations. */
   public static final String resourceGroup = "ai-sdk-java-e2e";
