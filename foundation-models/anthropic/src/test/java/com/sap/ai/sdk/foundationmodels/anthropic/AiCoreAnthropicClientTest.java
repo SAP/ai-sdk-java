@@ -115,6 +115,37 @@ class AiCoreAnthropicClientTest {
   }
 
   @Test
+  void testAsyncChatCompletion() throws Exception {
+    stubFor(
+        post(urlPathEqualTo("/invoke"))
+            .willReturn(
+                aResponse()
+                    .withBodyFile("invokeResponse.json")
+                    .withHeader("Content-Type", "application/json")));
+
+    final var params =
+        MessageCreateParams.builder()
+            .model("claude-3-haiku-20240307")
+            .maxTokens(100)
+            .addSystemMessage("You are a helpful assistant.")
+            .addUserMessage("Hello!")
+            .build();
+
+    final var response = client.messagesAsync().create(params).get();
+
+    verify(postRequestedFor(urlPathEqualTo("/invoke")));
+
+    assertThat(response).isNotNull();
+    assertThat(response.id()).isEqualTo("msg_01XFDUDYJgAACzvnptvVoYEL");
+    assertThat(response.stopReason()).hasValue(StopReason.END_TURN);
+    assertThat(response.content()).hasSize(1);
+    assertThat(response.content().get(0).text().map(TextBlock::text))
+        .hasValue("Hello! How can I assist you today?");
+    assertThat(response.usage().inputTokens()).isEqualTo(10);
+    assertThat(response.usage().outputTokens()).isEqualTo(9);
+  }
+
+  @Test
   void testModelFieldRemovedFromRequest() {
     stubFor(
         post(urlPathEqualTo("/invoke"))
