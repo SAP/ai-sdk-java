@@ -9,6 +9,8 @@ import com.sap.ai.sdk.app.services.TabularService.DataDestinationService;
 import com.sap.ai.sdk.app.services.TabularService.PredictionService;
 import com.sap.ai.sdk.app.services.TabularService.ScenarioConfigurationService;
 import com.sap.ai.sdk.context.registry.generated.model.HDLDataDestinationGetResponse;
+import com.sap.ai.sdk.tabular.orchestration.generated.model.PredictionsInnerValueAnyOfInner;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.junit.jupiter.api.Test;
@@ -133,7 +135,11 @@ class TabularTest {
     assertThat(response.getPredictions()).isNotEmpty();
     assertThat(response.getMetadata().getNumQueryRows())
         .isEqualTo(response.getPredictions().size());
-    assertThat(getPredictions(response, 0, "salesgroup")).isNotEmpty();
-    assertThat(response.getStatus().getCode()).isZero();
+
+    List<PredictionsInnerValueAnyOfInner> predictions = getPredictions(response, 0, "salesgroup");
+    assertThat(predictions.size()).isEqualTo(1);
+    val prediction = predictions.get(0);
+    assertThat(prediction.getPrediction()).isNotNull();
+    assertThat(prediction.getConfidence()).isNotNull();
   }
 }

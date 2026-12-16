@@ -265,10 +265,8 @@ public class TabularService {
               .scenarioConfigName(scenarioConfigName)
               .contextSelectionConfig(
                   ContextSelectionConfig.create()
-                      .strategyConfig(SamplingRandomConfig.create().deterministic(true))
-                      .strategy(ContextSelectionStrategyEnum.RANDOM)
-                      .indexColumn("product")
-                      .numRows(3))
+                      .strategyConfig(SamplingRandomConfig.create())
+                      .strategy(ContextSelectionStrategyEnum.RANDOM))
               .rows(
                   List.of(
                       Map.of(
