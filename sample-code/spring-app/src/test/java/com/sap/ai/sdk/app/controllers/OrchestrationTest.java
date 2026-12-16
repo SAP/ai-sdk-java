@@ -423,26 +423,22 @@ class OrchestrationTest {
   }
 
   @Test
-  void testLlamaGuardEnabled() {
-    assertThatThrownBy(() -> service.llamaGuardInputFilter(true))
+  void testGraniteGuardianEnabled() {
+    assertThatThrownBy(() -> service.graniteGuardianInputFilter(true))
         .isInstanceOf(OrchestrationFilterException.Input.class)
         .hasMessageContainingAll("Filtering", "blocked")
         .hasMessageContaining("400 (Bad Request)")
         .isInstanceOfSatisfying(
             OrchestrationFilterException.Input.class,
             e -> {
-              var llamaGuard38b = e.getLlamaGuard38b();
-              assertThat(llamaGuard38b).isNotNull();
-              assertThat(llamaGuard38b.isViolentCrimes()).isTrue();
-              assertThat(llamaGuard38b.isHate()).isFalse();
-              assertThat(llamaGuard38b.isChildExploitation()).isFalse();
-              assertThat(llamaGuard38b.isDefamation()).isFalse();
+              assertThat(e.getGraniteGuardian41()).isNotNull();
+              assertThat(e.getGraniteGuardian41().isViolence()).isTrue();
             });
   }
 
   @Test
-  void testLlamaGuardDisabled() {
-    var response = service.llamaGuardInputFilter(false);
+  void testGraniteGuardianDisabled() {
+    var response = service.graniteGuardianInputFilter(false);
 
     assertThat(response.getChoice().getFinishReason()).isEqualTo("stop");
     assertThat(response.getContent()).isNotEmpty();
