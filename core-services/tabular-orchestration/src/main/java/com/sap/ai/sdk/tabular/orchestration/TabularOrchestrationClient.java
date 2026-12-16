@@ -114,6 +114,7 @@ public class TabularOrchestrationClient {
    */
   @Nonnull
   @SuppressWarnings("PMD.PublicApiExposesModelType")
+  @Beta
   public RPT1P6Response predictRpt16(@Nonnull final PredictRequest predictRequest)
       throws OpenApiRequestException {
     val destination =
@@ -156,6 +157,7 @@ public class TabularOrchestrationClient {
    */
   @Nonnull
   @SuppressWarnings("PMD.PublicApiExposesModelType")
+  @Beta
   public static List<PredictionsInnerValueAnyOfInner> getPredictions(
       @Nonnull final RPT1P6Response response,
       final int rowIndex,
