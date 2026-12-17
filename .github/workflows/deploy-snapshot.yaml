@@ -3,7 +3,7 @@ name: Deploy Snapshot to common SAP Artifactory
 on:
   workflow_dispatch:
   schedule:
-    - cron: 0 20 * * 1-5
+    - cron: 0 21 * * 1-5
 
 jobs:
   deploy-snapshot:
