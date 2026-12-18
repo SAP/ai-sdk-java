@@ -79,7 +79,7 @@
     <jsonschema-generator.version>5.0.0</jsonschema-generator.version>
     <jackson.version>2.23.1</jackson.version>
     <jackson-annotations.version>2.23</jackson-annotations.version>
-    <jackson3.version>3.3.0</jackson3.version>
+    <jackson3.version>3.3.1</jackson3.version>
     <logback.version>1.6.8</logback.version>
     <commons-codec.version>1.23.0</commons-codec.version>
     <japicmp.version>0.28.0</japicmp.version>
