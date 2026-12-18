@@ -60,8 +60,6 @@ updates:
     ignore:
       - dependency-name: "org.apache.maven.plugins:maven-enforcer-plugin"
         versions: [ ">=3.7.0" ] # 3.7.0 broke our optional-dependency workaround for Spring AI, see https://github.com/apache/maven-enforcer/issues/1077
-      - dependency-name: "com.openai:openai-java-core"
-        versions: [ ">=5.0.0" ] # 5.0.0 introduced breaking changes
     groups:
       production-minor-patch:
         dependency-type: "production"
