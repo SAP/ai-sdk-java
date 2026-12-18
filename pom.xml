@@ -83,7 +83,7 @@
     <logback.version>1.6.8</logback.version>
     <commons-codec.version>1.23.0</commons-codec.version>
     <japicmp.version>0.28.0</japicmp.version>
-    <openai-java.version>4.119.0</openai-java.version>
+    <openai-java.version>5.2.0</openai-java.version>
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
     <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
@@ -136,6 +136,13 @@
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-bom</artifactId>
         <version>${spring-ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.openai</groupId>
+        <artifactId>openai-java-bom</artifactId>
+        <version>${openai-java.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -426,11 +433,6 @@
         <groupId>commons-codec</groupId>
         <artifactId>commons-codec</artifactId>
         <version>${commons-codec.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>com.openai</groupId>
-        <artifactId>openai-java-core</artifactId>
-        <version>${openai-java.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

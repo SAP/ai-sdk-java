@@ -217,11 +217,7 @@ class ToAudioRealtimeClientUnitTest {
   @Test
   void sessionConfigurationHasAudioOutputModality() {
     final var realtimeSession =
-        build(outputConsumerMock, false)
-            .sessionConfiguration()
-            .session()
-            .realtimeSessionCreateRequest()
-            .orElseThrow();
+        build(outputConsumerMock, false).sessionConfiguration().sessionOrThrow().asRealtime();
 
     assertThat(realtimeSession.outputModalities().orElseThrow())
         .containsExactly(RealtimeSessionCreateRequest.OutputModality.AUDIO);
@@ -232,9 +228,8 @@ class ToAudioRealtimeClientUnitTest {
     final var output =
         build(outputConsumerMock, false)
             .sessionConfiguration()
-            .session()
-            .realtimeSessionCreateRequest()
-            .orElseThrow()
+            .sessionOrThrow()
+            .asRealtime()
             .audio()
             .orElseThrow()
             .output()
@@ -250,9 +245,8 @@ class ToAudioRealtimeClientUnitTest {
     final var voice =
         build(outputConsumerMock, false)
             .sessionConfiguration()
-            .session()
-            .realtimeSessionCreateRequest()
-            .orElseThrow()
+            .sessionOrThrow()
+            .asRealtime()
             .audio()
             .orElseThrow()
             .output()
@@ -270,9 +264,8 @@ class ToAudioRealtimeClientUnitTest {
     final var voice =
         build(outputConsumerMock, false, RealtimeParamVoice.DEFAULT_1)
             .sessionConfiguration()
-            .session()
-            .realtimeSessionCreateRequest()
-            .orElseThrow()
+            .sessionOrThrow()
+            .asRealtime()
             .audio()
             .orElseThrow()
             .output()
@@ -290,9 +283,8 @@ class ToAudioRealtimeClientUnitTest {
     final var inputConfig =
         build(outputConsumerMock, false)
             .sessionConfiguration()
-            .session()
-            .realtimeSessionCreateRequest()
-            .orElseThrow()
+            .sessionOrThrow()
+            .asRealtime()
             .audio()
             .orElseThrow()
             .input()
