@@ -1,7 +1,8 @@
 package com.sap.ai.sdk.app.controllers;
 
 import com.sap.ai.sdk.app.services.TabPfnService;
-import com.sap.ai.sdk.foundationmodels.tabpfn.model.TabPfnResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponsePrediction;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,7 +70,12 @@ public class TabPfnController {
 
   @Nonnull
   private static String formatResponse(
-      @Nonnull final String label, @Nonnull final TabPfnResponse response) {
-    return label + ": " + response.getPrediction();
+      @Nonnull final String label, @Nonnull final PredictResponse response) {
+    final var prediction = response.getPrediction();
+    final var values =
+        prediction instanceof PredictResponsePrediction.ListOfObjects lof
+            ? lof.values()
+            : prediction;
+    return label + ": " + values;
   }
 }

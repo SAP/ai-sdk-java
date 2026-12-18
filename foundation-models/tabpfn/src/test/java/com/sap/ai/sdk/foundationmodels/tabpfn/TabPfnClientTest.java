@@ -20,6 +20,8 @@ import static org.mockito.Mockito.mock;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
 import com.sap.ai.sdk.core.common.ClientException;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponsePrediction;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Cache;
 import com.sap.cloud.sdk.cloudplatform.connectivity.DefaultHttpDestination;
@@ -49,6 +51,16 @@ class TabPfnClientTest {
     ApacheHttpClient5Accessor.setHttpClientFactory(null);
   }
 
+  private static List<?> predictionValues(final PredictResponse response) {
+    final var prediction = response.getPrediction();
+    if (prediction instanceof PredictResponsePrediction.ListOfObjects lof) {
+      return lof.values();
+    } else if (prediction instanceof PredictResponsePrediction.ListOfListOfObjects lol) {
+      return lol.values();
+    }
+    throw new IllegalStateException("Unexpected prediction type: " + prediction);
+  }
+
   @Test
   void testTabPfnModels() {
     assertThat(TabPfnModel.TABPFN_35_PLUS.name()).isEqualTo("tabpfn-3.5-plus");
@@ -76,9 +88,9 @@ class TabPfnClientTest {
 
     final var response = client.classifier().predict(xTrain, yTrain, xTest);
 
-    assertThat(response.getPrediction()).hasSize(3);
-    assertThat(response.getPrediction().get(0)).isEqualTo(1);
-    assertThat(response.getModelId()).isNull();
+    assertThat(predictionValues(response)).hasSize(3);
+    assertThat(predictionValues(response).get(0)).isEqualTo(1);
+    assertThat(response.getCustomField("model_id")).isNull();
   }
 
   @Test
@@ -114,7 +126,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -132,7 +144,7 @@ class TabPfnClientTest {
 
     final var response = client.classifier().predictProba(xTrain, yTrain, xTest);
 
-    assertThat(response.getPrediction()).hasSize(3);
+    assertThat(predictionValues(response)).hasSize(3);
   }
 
   @Test
@@ -150,8 +162,8 @@ class TabPfnClientTest {
 
     final var response = client.regressor().predict(xTrain, yTrain, xTest);
 
-    assertThat(response.getPrediction()).hasSize(3);
-    assertThat(response.getModelId()).isNull();
+    assertThat(predictionValues(response)).hasSize(3);
+    assertThat(response.getCustomField("model_id")).isNull();
   }
 
   @Test
@@ -186,7 +198,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -205,7 +217,7 @@ class TabPfnClientTest {
     final var response =
         client.regressor().fitMode("fit_with_cache").predict(xTrain, yTrain, xTest);
 
-    assertThat(response.getModelId()).isEqualTo("cached-model-abc123");
+    assertThat(response.getCustomField("model_id")).isEqualTo("cached-model-abc123");
   }
 
   @Test
@@ -237,7 +249,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -314,7 +326,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -346,7 +358,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -365,7 +377,7 @@ class TabPfnClientTest {
     final var response =
         client.regressor().predictQuantiles(xTrain, yTrain, xTest, List.of(0.1, 0.5, 0.9));
 
-    assertThat(response.getPrediction()).hasSize(2);
+    assertThat(predictionValues(response)).hasSize(2);
 
     verify(
         postRequestedFor(urlPathEqualTo("/predict"))
@@ -384,7 +396,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test
@@ -428,7 +440,7 @@ class TabPfnClientTest {
                     }
                     """,
                     true,
-                    false)));
+                    true)));
   }
 
   @Test

@@ -3,7 +3,7 @@ package com.sap.ai.sdk.app.services;
 import static com.sap.ai.sdk.foundationmodels.tabpfn.TabPfnModel.TABPFN_35_PLUS;
 
 import com.sap.ai.sdk.foundationmodels.tabpfn.TabPfnClient;
-import com.sap.ai.sdk.foundationmodels.tabpfn.model.TabPfnResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
 import java.util.List;
 import javax.annotation.Nonnull;
 import org.springframework.stereotype.Service;
@@ -47,7 +47,7 @@ public class TabPfnService {
    * @return the prediction response with class labels for each test sample.
    */
   @Nonnull
-  public TabPfnResponse classify() {
+  public PredictResponse classify() {
     return TabPfnClient.forModel(TABPFN_35_PLUS)
         .classifier()
         .predict(X_TRAIN, Y_TRAIN_CLASS, X_TEST);
@@ -59,7 +59,7 @@ public class TabPfnService {
    * @return the prediction response with probability vectors for each test sample.
    */
   @Nonnull
-  public TabPfnResponse classifyProba() {
+  public PredictResponse classifyProba() {
     return TabPfnClient.forModel(TABPFN_35_PLUS)
         .classifier()
         .predictProba(X_TRAIN, Y_TRAIN_CLASS, X_TEST);
@@ -71,7 +71,7 @@ public class TabPfnService {
    * @return the prediction response with numeric predictions for each test sample.
    */
   @Nonnull
-  public TabPfnResponse regress() {
+  public PredictResponse regress() {
     return TabPfnClient.forModel(TABPFN_35_PLUS)
         .regressor()
         .predict(X_TRAIN_REG, Y_TRAIN_REG, X_TEST_REG);

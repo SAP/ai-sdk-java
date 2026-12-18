@@ -4,6 +4,7 @@ import static com.sap.ai.sdk.foundationmodels.tabpfn.TabPfnModel.TABPFN_35_PLUS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sap.ai.sdk.foundationmodels.tabpfn.TabPfnClient;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponsePrediction;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -29,9 +30,10 @@ class TabPfnTest {
     final var response =
         TabPfnClient.forModel(TABPFN_35_PLUS).classifier().predict(X_TRAIN, Y_TRAIN, X_TEST);
 
-    assertThat(response.getPrediction()).hasSize(3);
+    final var prediction = (PredictResponsePrediction.ListOfObjects) response.getPrediction();
+    assertThat(prediction.values()).hasSize(3);
     // Each prediction is a class label (0, 1, or 2)
-    assertThat(response.getPrediction())
+    assertThat(prediction.values())
         .allSatisfy(p -> assertThat((int) (double) ((Number) p).doubleValue()).isBetween(0, 2));
   }
 
@@ -40,11 +42,12 @@ class TabPfnTest {
     final var response =
         TabPfnClient.forModel(TABPFN_35_PLUS).classifier().predictProba(X_TRAIN, Y_TRAIN, X_TEST);
 
-    assertThat(response.getPrediction()).hasSize(3);
+    final var prediction = (PredictResponsePrediction.ListOfListOfObjects) response.getPrediction();
+    assertThat(prediction.values()).hasSize(3);
     // Each entry is a probability vector over 3 classes
-    for (final var entry : response.getPrediction()) {
+    for (final var entry : prediction.values()) {
       @SuppressWarnings("unchecked")
-      final var probs = (List<Number>) entry;
+      final var probs = (List<Number>) (List<?>) entry;
       assertThat(probs).hasSize(3);
       final double sum = probs.stream().mapToDouble(Number::doubleValue).sum();
       assertThat(sum).isBetween(0.99, 1.01);
@@ -67,8 +70,9 @@ class TabPfnTest {
     final var response =
         TabPfnClient.forModel(TABPFN_35_PLUS).regressor().predict(xTrain, yTrain, xTest);
 
-    assertThat(response.getPrediction()).hasSize(2);
-    assertThat(response.getPrediction())
+    final var prediction = (PredictResponsePrediction.ListOfObjects) response.getPrediction();
+    assertThat(prediction.values()).hasSize(2);
+    assertThat(prediction.values())
         .allSatisfy(p -> assertThat(((Number) p).doubleValue()).isFinite());
   }
 }

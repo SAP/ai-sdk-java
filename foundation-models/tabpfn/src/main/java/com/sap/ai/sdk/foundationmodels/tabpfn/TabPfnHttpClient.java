@@ -2,10 +2,12 @@ package com.sap.ai.sdk.foundationmodels.tabpfn;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.sap.ai.sdk.core.JacksonConfiguration;
 import com.sap.ai.sdk.core.common.ClientException;
-import com.sap.ai.sdk.foundationmodels.tabpfn.model.TabPfnRequest;
-import com.sap.ai.sdk.foundationmodels.tabpfn.model.TabPfnResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictRequest;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponsePrediction;
 import com.sap.cloud.sdk.cloudplatform.connectivity.ApacheHttpClient5Accessor;
 import com.sap.cloud.sdk.cloudplatform.connectivity.HttpDestination;
 import java.io.IOException;
@@ -22,12 +24,19 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 class TabPfnHttpClient {
 
   private static final String PREDICT_PATH = "predict";
-  private static final ObjectMapper MAPPER = JacksonConfiguration.getDefaultObjectMapper();
+  private static final ObjectMapper MAPPER;
+
+  static {
+    final var module = new SimpleModule();
+    module.addDeserializer(
+        PredictResponsePrediction.class, new PredictResponsePredictionDeserializer());
+    MAPPER = JacksonConfiguration.getDefaultObjectMapper().copy().registerModule(module);
+  }
 
   private final HttpDestination destination;
 
   @Nonnull
-  TabPfnResponse predict(@Nonnull final TabPfnRequest request) {
+  PredictResponse predict(@Nonnull final PredictRequest request) {
     final var uri = destination.getUri().resolve(PREDICT_PATH);
     final var post = new HttpPost(uri);
     post.setHeader("Accept", "application/json");
@@ -54,7 +63,7 @@ class TabPfnHttpClient {
               throw new ClientException(
                   "TabPFN request failed with HTTP %d: %s".formatted(status, body));
             }
-            return MAPPER.readValue(response.getEntity().getContent(), TabPfnResponse.class);
+            return MAPPER.readValue(response.getEntity().getContent(), PredictResponse.class);
           });
     } catch (final ClientException e) {
       throw e;
