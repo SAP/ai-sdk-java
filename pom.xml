@@ -88,7 +88,7 @@
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
     <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
     <micrometer.version>1.18.0</micrometer.version>
-    <json.version>20260814</json.version>
+    <json.version>20261213</json.version>
     <snakeyaml.version>2.7</snakeyaml.version>
     <jspecify.version>1.0.1</jspecify.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
