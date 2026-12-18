@@ -34,6 +34,8 @@
     <module>core-services/batch</module>
     <module>core-services/document-grounding</module>
     <module>core-services/prompt-registry</module>
+    <module>core-services/tabular-orchestration</module>
+    <module>core-services/context-registry</module>
     <module>foundation-models/openai</module>
     <module>foundation-models/sap-rpt</module>
     <module>foundation-models/anthropic</module>
@@ -52,7 +54,7 @@
   </distributionManagement>
 
   <properties>
-    <anthropic-sdk.version>3.17.0</anthropic-sdk.version>
+    <anthropic-sdk.version>3.21.0</anthropic-sdk.version>
     <project.rootdir>${project.basedir}</project.rootdir>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
@@ -69,23 +71,23 @@
     <!-- Pin PMD to fix StackOverflowError in 7.17.0 type resolution (pmd/pmd#5721, fixed in 7.25.0) -->
     <pmd.version>7.30.0</pmd.version>
     <system-stubs.version>2.1.3</system-stubs.version>
-    <surefire.version>3.6.1</surefire.version>
+    <surefire.version>3.7.0</surefire.version>
     <spring-ai.version>2.1.0</spring-ai.version>
     <reactor-core.version>3.9.0</reactor-core.version>
     <dotenv-java.version>3.2.0</dotenv-java.version>
     <mockito.version>5.25.0</mockito.version>
     <javaparser.version>3.28.2</javaparser.version>
     <jsonschema-generator.version>5.0.0</jsonschema-generator.version>
-    <jackson.version>2.23.0</jackson.version>
+    <jackson.version>2.23.1</jackson.version>
     <jackson-annotations.version>2.23</jackson-annotations.version>
-    <jackson3.version>3.3.0</jackson3.version>
+    <jackson3.version>3.3.1</jackson3.version>
     <logback.version>1.6.8</logback.version>
     <commons-codec.version>1.23.0</commons-codec.version>
     <japicmp.version>0.28.0</japicmp.version>
     <openai-java.version>4.119.0</openai-java.version>
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
-    <httpcomponents-client5.version>5.6.5</httpcomponents-client5.version>
+    <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
     <micrometer.version>1.18.0</micrometer.version>
     <json.version>20260814</json.version>
     <snakeyaml.version>2.7</snakeyaml.version>
@@ -409,6 +411,16 @@
       <dependency>
         <groupId>com.sap.ai.sdk.foundationmodels</groupId>
         <artifactId>sap-rpt</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.sap.ai.sdk</groupId>
+        <artifactId>tabular-orchestration</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.sap.ai.sdk</groupId>
+        <artifactId>context-registry</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
@@ -867,15 +879,12 @@ https://gitbox.apache.org/repos/asf?p=maven-pmd-plugin.git;a=blob_plain;f=src/ma
             <!-- Exclude generated clients -->
             <exclude>com/sap/ai/sdk/core/client/*</exclude>
             <exclude>com/sap/ai/sdk/core/model/*</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/openai/generated/model/*</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/rpt/generated/**</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/tabpfn/generated/**</exclude>
             <exclude>com/sap/ai/sdk/orchestration/model/*</exclude>
             <exclude>com/sap/ai/sdk/grounding/client/*</exclude>
             <exclude>com/sap/ai/sdk/grounding/model/*</exclude>
             <exclude>com/sap/ai/sdk/prompt/registry/client/*</exclude>
             <exclude>com/sap/ai/sdk/prompt/registry/model/*</exclude>
-            <exclude>com/sap/ai/sdk/batch/generated/**</exclude>
+            <exclude>**/generated/**</exclude>
           </excludes>
         </configuration>
         <dependencies>
@@ -909,15 +918,13 @@ https://gitbox.apache.org/repos/asf?p=maven-pmd-plugin.git;a=blob_plain;f=src/ma
             <exclude>com/sap/ai/sdk/core/client/*</exclude>
             <exclude>com/sap/ai/sdk/core/model/*</exclude>
             <exclude>com/sap/ai/sdk/orchestration/model/*</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/openai/generated/model/*</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/rpt/generated/**</exclude>
-            <exclude>com/sap/ai/sdk/foundationmodels/tabpfn/generated/**</exclude>
             <exclude>com/sap/ai/sdk/grounding/client/*</exclude>
             <exclude>com/sap/ai/sdk/grounding/model/*</exclude>
             <exclude>com/sap/ai/sdk/prompt/registry/model/*</exclude>
             <exclude>com/sap/ai/sdk/prompt/registry/client/*</exclude>
             <exclude>com/sap/ai/sdk/app/**/*</exclude>
             <exclude>com/sap/ai/sdk/orchestration/JacksonMixins*</exclude>
+            <exclude>**/generated/**</exclude>
           </excludes>
         </configuration>
         <executions>
@@ -1008,7 +1015,7 @@ https://gitbox.apache.org/repos/asf?p=maven-pmd-plugin.git;a=blob_plain;f=src/ma
       <plugin>
         <groupId>org.owasp</groupId>
         <artifactId>dependency-check-maven</artifactId>
-        <version>13.0.0</version>
+        <version>13.1.0</version>
         <configuration>
           <connectionTimeout>3600000</connectionTimeout>
           <nvdMaxRetryCount>20</nvdMaxRetryCount>

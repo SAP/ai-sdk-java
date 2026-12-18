@@ -1,8 +1,11 @@
 package com.sap.ai.sdk.foundationmodels.anthropic;
 
 import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.AnthropicClientAsync;
+import com.anthropic.client.AnthropicClientAsyncImpl;
 import com.anthropic.client.AnthropicClientImpl;
 import com.anthropic.core.ClientOptions;
+import com.anthropic.services.async.MessageServiceAsync;
 import com.anthropic.services.blocking.MessageService;
 import com.sap.ai.sdk.core.AiCoreService;
 import com.sap.ai.sdk.core.DeploymentResolutionException;
@@ -29,6 +32,19 @@ import lombok.RequiredArgsConstructor;
  *         .maxTokens(1024)
  *         .addUserMessage("What is the capital of France?")
  *         .build());
+ * }</pre>
+ *
+ * <p>Asynchronous usage:
+ *
+ * <pre>{@code
+ * var future = AiCoreAnthropicClient.forModel(AnthropicModel.CLAUDE_45_SONNET)
+ *     .messagesAsync()
+ *     .create(
+ *         MessageCreateParams.builder()
+ *             .model(Model.CLAUDE_CLAUDE_4_5_SONNET)
+ *             .maxTokens(1024)
+ *             .addUserMessage("What is the capital of France?")
+ *             .build());
  * }</pre>
  *
  * @since 1.27.0
@@ -84,6 +100,16 @@ public class AiCoreAnthropicClient {
   }
 
   /**
+   * Returns configured asynchronous client for Anthropic messages API.
+   *
+   * @return client implementation
+   */
+  @Nonnull
+  public MessageServiceAsync messagesAsync() {
+    return asyncClient().messages();
+  }
+
+  /**
    * Get a configured {@link AnthropicClient} for the deployment.
    *
    * <p>The client uses SAP Cloud SDK's Apache HttpClient for all HTTP communication. Anthropic API
@@ -94,11 +120,25 @@ public class AiCoreAnthropicClient {
    */
   @Nonnull
   private AnthropicClient client() {
-    final var options =
-        ClientOptions.builder()
-            .httpClient(new SapAnthropicHttpClient(destination))
-            .baseUrl(destination.getUri().toString())
-            .build();
-    return new AnthropicClientImpl(options);
+    return new AnthropicClientImpl(clientOptions());
+  }
+
+  /**
+   * Get a configured {@link AnthropicClientAsync} for the deployment. Shares the same transport and
+   * configuration as {@link #client()}.
+   *
+   * @return a ready-to-use asynchronous Anthropic client.
+   */
+  @Nonnull
+  private AnthropicClientAsync asyncClient() {
+    return new AnthropicClientAsyncImpl(clientOptions());
+  }
+
+  @Nonnull
+  private ClientOptions clientOptions() {
+    return ClientOptions.builder()
+        .httpClient(new SapAnthropicHttpClient(destination))
+        .baseUrl(destination.getUri().toString())
+        .build();
   }
 }
