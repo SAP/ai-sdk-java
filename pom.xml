@@ -53,7 +53,7 @@
   </distributionManagement>
 
   <properties>
-    <anthropic-sdk.version>3.17.0</anthropic-sdk.version>
+    <anthropic-sdk.version>3.21.0</anthropic-sdk.version>
     <project.rootdir>${project.basedir}</project.rootdir>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
@@ -86,7 +86,7 @@
     <openai-java.version>4.119.0</openai-java.version>
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
-    <httpcomponents-client5.version>5.6.5</httpcomponents-client5.version>
+    <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
     <micrometer.version>1.18.0</micrometer.version>
     <json.version>20260814</json.version>
     <snakeyaml.version>2.7</snakeyaml.version>
