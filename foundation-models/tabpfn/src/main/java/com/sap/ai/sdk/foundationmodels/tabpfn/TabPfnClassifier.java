@@ -39,11 +39,8 @@ public class TabPfnClassifier {
   /** Number of estimators (ensemble size). */
   @Nullable private Integer nEstimators;
 
-  /**
-   * Fit mode: {@code "fit_preprocessors"}, {@code "low_memory"}, {@code "fit_with_cache"}, or
-   * {@code "batched"}.
-   */
-  @Nullable private String fitMode;
+  /** Fit mode controlling how the model is fitted during inference. */
+  @Nullable private TabPfnFitMode fitMode;
 
   /** Whether to balance class probabilities. */
   @Nullable private Boolean balanceProbabilities;
@@ -76,7 +73,7 @@ public class TabPfnClassifier {
    * @return predicted probability vectors, one list per test row.
    */
   @Nonnull
-  public PredictResponse predictProba(
+  public PredictResponse predictProbabilities(
       @Nonnull final List<List<Object>> xTrain,
       @Nonnull final List<Object> yTrain,
       @Nonnull final List<List<Object>> xTest) {
@@ -133,7 +130,7 @@ public class TabPfnClassifier {
       tabpfnConfig.setnEstimators(nEstimators);
     }
     if (fitMode != null) {
-      tabpfnConfig.setCustomField("fit_mode", fitMode);
+      tabpfnConfig.setCustomField("fit_mode", fitMode.getValue());
     }
     if (balanceProbabilities != null) {
       tabpfnConfig.setBalanceProbabilities(balanceProbabilities);

@@ -62,7 +62,7 @@ public class TabPfnService {
   public PredictResponse classifyProba() {
     return TabPfnClient.forModel(TABPFN_35_PLUS)
         .classifier()
-        .predictProba(X_TRAIN, Y_TRAIN_CLASS, X_TEST);
+        .predictProbabilities(X_TRAIN, Y_TRAIN_CLASS, X_TEST);
   }
 
   /**

@@ -22,7 +22,7 @@ import lombok.RequiredArgsConstructor;
  *     .predict(xTrain, yTrain, xTest);
  * }</pre>
  *
- * @since 1.27.0
+ * @since 2.2.0
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class TabPfnClient {

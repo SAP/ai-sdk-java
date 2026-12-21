@@ -142,7 +142,7 @@ class TabPfnClientTest {
     final var yTrain = List.of((Object) 0, 1);
     final var xTest = List.of(List.of((Object) 1.5, 2.5));
 
-    final var response = client.classifier().predictProba(xTrain, yTrain, xTest);
+    final var response = client.classifier().predictProbabilities(xTrain, yTrain, xTest);
 
     assertThat(predictionValues(response)).hasSize(3);
   }
@@ -215,7 +215,7 @@ class TabPfnClientTest {
     final var xTest = List.of(List.of((Object) 1.1));
 
     final var response =
-        client.regressor().fitMode("fit_with_cache").predict(xTrain, yTrain, xTest);
+        client.regressor().fitMode(TabPfnFitMode.FIT_WITH_CACHE).predict(xTrain, yTrain, xTest);
 
     assertThat(response.getCustomField("model_id")).isEqualTo("cached-model-abc123");
   }
@@ -301,7 +301,7 @@ class TabPfnClientTest {
         .nEstimators(32)
         .randomState(42)
         .balanceProbabilities(true)
-        .fitMode("fit_with_cache")
+        .fitMode(TabPfnFitMode.FIT_WITH_CACHE)
         .predict(xTrain, yTrain, xTest);
 
     verify(
@@ -416,7 +416,7 @@ class TabPfnClientTest {
         .regressor()
         .nEstimators(16)
         .randomState(0)
-        .fitMode("low_memory")
+        .fitMode(TabPfnFitMode.LOW_MEMORY)
         .predict(xTrain, yTrain, xTest);
 
     verify(

@@ -63,6 +63,11 @@ class TabPfnHttpClient {
               throw new ClientException(
                   "TabPFN request failed with HTTP %d: %s".formatted(status, body));
             }
+            final var entity = response.getEntity();
+            if (entity == null || entity.getContent() == null) {
+              throw new ClientException(
+                  "TabPFN returned empty response with HTTP %d".formatted(status));
+            }
             return MAPPER.readValue(response.getEntity().getContent(), PredictResponse.class);
           });
     } catch (final ClientException e) {

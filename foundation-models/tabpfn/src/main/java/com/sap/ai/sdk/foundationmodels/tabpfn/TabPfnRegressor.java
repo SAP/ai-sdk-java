@@ -39,11 +39,8 @@ public class TabPfnRegressor {
   /** Number of estimators (ensemble size). */
   @Nullable private Integer nEstimators;
 
-  /**
-   * Fit mode: {@code "fit_preprocessors"}, {@code "low_memory"}, {@code "fit_with_cache"}, or
-   * {@code "batched"}.
-   */
-  @Nullable private String fitMode;
+  /** Fit mode controlling how the model is fitted during inference. */
+  @Nullable private TabPfnFitMode fitMode;
 
   /** Random seed for reproducibility. */
   @Nullable private Integer randomState;
@@ -137,7 +134,7 @@ public class TabPfnRegressor {
       tabpfnConfig.setnEstimators(nEstimators);
     }
     if (fitMode != null) {
-      tabpfnConfig.setCustomField("fit_mode", fitMode);
+      tabpfnConfig.setCustomField("fit_mode", fitMode.getValue());
     }
     if (randomState != null) {
       tabpfnConfig.setRandomState(randomState);

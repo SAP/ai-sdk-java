@@ -34,13 +34,15 @@ class TabPfnTest {
     assertThat(prediction.values()).hasSize(3);
     // Each prediction is a class label (0, 1, or 2)
     assertThat(prediction.values())
-        .allSatisfy(p -> assertThat((int) (double) ((Number) p).doubleValue()).isBetween(0, 2));
+        .allSatisfy(p -> assertThat((int) ((Number) p).doubleValue()).isBetween(0, 2));
   }
 
   @Test
   void classifyProba() {
     final var response =
-        TabPfnClient.forModel(TABPFN_35_PLUS).classifier().predictProba(X_TRAIN, Y_TRAIN, X_TEST);
+        TabPfnClient.forModel(TABPFN_35_PLUS)
+            .classifier()
+            .predictProbabilities(X_TRAIN, Y_TRAIN, X_TEST);
 
     final var prediction = (PredictResponsePrediction.ListOfListOfObjects) response.getPrediction();
     assertThat(prediction.values()).hasSize(3);
