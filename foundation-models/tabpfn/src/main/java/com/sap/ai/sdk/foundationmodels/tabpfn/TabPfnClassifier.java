@@ -24,7 +24,7 @@ import lombok.experimental.Accessors;
  * <p>Example:
  *
  * <pre>{@code
- * var result = TabPfnClient.forModel(TabPfnModel.TABPFN_V2)
+ * var result = TabPfnClient.forModel(TabPfnModel.TABPFN_35_PLUS)
  *     .classifier()
  *     .predict(xTrain, yTrain, xTest);
  * }</pre>
