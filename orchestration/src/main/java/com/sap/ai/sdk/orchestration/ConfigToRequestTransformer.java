@@ -151,9 +151,10 @@ final class ConfigToRequestTransformer {
       if (cache == null) {
         return item;
       }
-      if (remaining[0] <= 0
-          || config.getMinTokensPerCheckpoint()
-              > item.getText().chars().filter(c -> c == ' ').count() + 1) {
+      if (remaining[0] <= 0) {
+        log.warn(
+            "cache_control breakpoint dropped: model allows at most {} checkpoints per request",
+            config.getMaxCheckpointsPerRequest());
         return new TextItem(item.text());
       }
       remaining[0]--;
