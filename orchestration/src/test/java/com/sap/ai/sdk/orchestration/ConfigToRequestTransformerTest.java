@@ -94,12 +94,10 @@ class ConfigToRequestTransformerTest {
   void withCachingConstraintsAppliedTooManyCachePoints() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
     final var maxCachedCheckpoints = cachingCfg.getMaxCheckpointsPerRequest();
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
     final var userMessages = new ArrayList<Message>();
-    // intentionally exceed number of checkpoints and tokens by 1
-    final var msgText = "bar ".repeat(minTokensPerCheckpoint + 1).trim();
+    // intentionally exceed the checkpoint cap by 1
     for (int i = 0; i <= maxCachedCheckpoints; i++) {
-      userMessages.add(new UserMessage(msgText, new CacheControl("5m")));
+      userMessages.add(new UserMessage("some text", new CacheControl("5m")));
     }
 
     final var withCappedCacheControl =
@@ -117,40 +115,24 @@ class ConfigToRequestTransformerTest {
   }
 
   @Test
-  void withCachingConstraintsAppliedTooFewTokensInCachePoints() {
+  void withCachingConstraintsPreservesCacheControlRegardlessOfTextLength() {
+    // The SDK must not filter breakpoints by estimated token count — that is the provider's job.
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var maxCachedCheckpoints = cachingCfg.getMaxCheckpointsPerRequest();
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
-    final var userMessages = new ArrayList<Message>();
-    // intentionally exceed number of checkpoints and tokens by 1
-    final var msgText = "bar ".repeat(minTokensPerCheckpoint - 1).trim();
-    for (int i = 0; i <= maxCachedCheckpoints; i++) {
-      userMessages.add(new UserMessage(msgText, new CacheControl("5m")));
-    }
+    // Single character, no spaces — previously this would have been silently dropped.
+    final var shortMessage = new UserMessage("x", new CacheControl("5m"));
+    // Compact JSON without spaces — also counts as 1 "token" under the old estimate.
+    final var denseMessage = new UserMessage("{\"k\":\"v\"}".repeat(100), new CacheControl("5m"));
 
-    final var withCappedCacheControl =
-        ConfigToRequestTransformer.withCachingConstraintsApplied(userMessages, cachingCfg);
-
-    var cacheableMessagesAfterConstraintsApplication = 0L;
-    for (var msg : withCappedCacheControl) {
-      cacheableMessagesAfterConstraintsApplication +=
-          msg.content().items().stream()
-              .filter(i -> ((TextItem) i).getCacheControl() != null)
-              .count();
-    }
-
-    assertThat(cacheableMessagesAfterConstraintsApplication).isEqualTo(0);
+    assertThat(countCacheControls(List.of(shortMessage), cachingCfg)).isEqualTo(1);
+    assertThat(countCacheControls(List.of(denseMessage), cachingCfg)).isEqualTo(1);
   }
 
   @Test
   void withCachingConstraintsAppliedInvalidTTL() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
     final var expectedTTL = cachingCfg.getDefaultTTLValue();
     final var invalidTTL = "99h";
-    final var userMessage =
-        new UserMessage(
-            "Hello world".repeat(minTokensPerCheckpoint + 1), new CacheControl(invalidTTL));
+    final var userMessage = new UserMessage("Hello world", new CacheControl(invalidTTL));
 
     final var withCappedCacheControl =
         ConfigToRequestTransformer.withCachingConstraintsApplied(List.of(userMessage), cachingCfg);
@@ -175,9 +157,7 @@ class ConfigToRequestTransformerTest {
   @Test
   void withCachingConstraintsAppliedSystemMessageCanBeCached() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
-    final var systemMessage =
-        new SystemMessage("Hello world".repeat(minTokensPerCheckpoint + 1), new CacheControl("5m"));
+    final var systemMessage = new SystemMessage("Hello world", new CacheControl("5m"));
 
     final var withCappedCacheControl =
         ConfigToRequestTransformer.withCachingConstraintsApplied(
@@ -204,5 +184,17 @@ class ConfigToRequestTransformerTest {
             prompt, new OrchestrationModuleConfig().withLlmConfig(CUSTOM_GPT_4O));
 
     assertThat(actual.getMessagesHistory()).containsExactly(userMessage.createChatMessage());
+  }
+
+  private static long countCacheControls(List<Message> messages, ModelPromptCachingSupport config) {
+    var result = ConfigToRequestTransformer.withCachingConstraintsApplied(messages, config);
+    var count = 0L;
+    for (var msg : result) {
+      count +=
+          msg.content().items().stream()
+              .filter(i -> ((TextItem) i).getCacheControl() != null)
+              .count();
+    }
+    return count;
   }
 }

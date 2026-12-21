@@ -12,7 +12,7 @@ import lombok.Getter;
 class ModelPromptCachingSupport {
 
   private static final ModelPromptCachingSupport NOT_SUPPORTED =
-      new ModelPromptCachingSupport(0, 0, "0m", "5m");
+      new ModelPromptCachingSupport(0, "0m", "5m");
 
   private static final Map<String, ModelPromptCachingSupport> PROMPT_CACHING_SUPPORT =
       Collections.unmodifiableMap(
@@ -20,33 +20,30 @@ class ModelPromptCachingSupport {
             {
               put(
                   OrchestrationAiModel.CLAUDE_4_5_OPUS.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_6_OPUS.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_5_SONNET.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_6_SONNET.getName(),
-                  new ModelPromptCachingSupport(1024, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_5_HAIKU.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_OPUS.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m", "5m"));
+                  new ModelPromptCachingSupport(4, "5m", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_7_OPUS.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
               put(
                   OrchestrationAiModel.CLAUDE_4_8_OPUS.getName(),
-                  new ModelPromptCachingSupport(4096, 4, "5m|1h", "5m"));
+                  new ModelPromptCachingSupport(4, "5m|1h", "5m"));
             }
           });
-
-  /** Caching checkpoint can only be made for so few prompt input tokens and not fewer. */
-  @Getter private final int minTokensPerCheckpoint;
 
   /** Only up to this number of caching points can be created per request. */
   @Getter private final int maxCheckpointsPerRequest;
@@ -58,11 +55,7 @@ class ModelPromptCachingSupport {
   @Getter private final String defaultTTLValue;
 
   private ModelPromptCachingSupport(
-      final int minTokensPerCheckpoint,
-      final int maxCheckpointsPerRequest,
-      final String ttlPattern,
-      final String defaultTTLValue) {
-    this.minTokensPerCheckpoint = minTokensPerCheckpoint;
+      final int maxCheckpointsPerRequest, final String ttlPattern, final String defaultTTLValue) {
     this.maxCheckpointsPerRequest = maxCheckpointsPerRequest;
     this.supportedTTLValues = Pattern.compile(ttlPattern);
     this.defaultTTLValue = defaultTTLValue;
