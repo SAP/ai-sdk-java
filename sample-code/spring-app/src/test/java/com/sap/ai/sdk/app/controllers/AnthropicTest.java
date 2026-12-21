@@ -30,6 +30,21 @@ class AnthropicTest {
   }
 
   @Test
+  void chatCompletionAsync() {
+    final var message = service.sendMessageAsync("What is the capital of France?").join();
+
+    assertThat(message.content()).isNotEmpty();
+    final var text =
+        message.content().stream()
+            .filter(ContentBlock::isText)
+            .map(b -> b.asText().text())
+            .collect(joining());
+    assertThat(text).containsIgnoringCase("paris");
+    assertThat(message.stopReason()).hasValue(StopReason.END_TURN);
+    assertThat(message.usage().outputTokens()).isGreaterThan(0);
+  }
+
+  @Test
   void streamChatCompletion() {
     final var fullResponse = new AtomicReference<>("");
 
