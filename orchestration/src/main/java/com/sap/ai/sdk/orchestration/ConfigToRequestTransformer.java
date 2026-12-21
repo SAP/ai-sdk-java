@@ -147,11 +147,9 @@ final class ConfigToRequestTransformer {
           final var existingCacheControl = textItem.getCacheControl();
           if (existingCacheControl != null) {
             if (remainingCacheableCheckpoints <= 0 || !messageSupportsCache) {
-              // skipping text control if there is already too many cache checkpoints
-              contentItem = new TextItem(textItem.text());
-            } else if (cachingConfig.getMinTokensPerCheckpoint()
-                > textItem.getText().chars().filter(c -> c == ' ').count() + 1) {
-              // too few tokens to cache, skipping to respect model limitation
+              log.warn(
+                  "cache_control breakpoint dropped: model allows at most {} checkpoints per request",
+                  cachingConfig.getMaxCheckpointsPerRequest());
               contentItem = new TextItem(textItem.text());
             } else {
               remainingCacheableCheckpoints--;

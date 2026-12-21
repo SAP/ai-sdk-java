@@ -143,25 +143,6 @@ class OrchestrationTest {
   }
 
   @Test
-  void testPromptCachingIgnoredForShortInput() {
-    val prompt =
-        new OrchestrationPrompt(
-            new UserMessage(
-                "Recent developments in production automation and robotics are spectacular",
-                new CacheControl("5m")),
-            new UserMessage(
-                "Will we see advanced home robots like cooking humanoids in foreseeable future?"));
-    val cfgCacheSupportingModel = new OrchestrationModuleConfig().withLlmConfig(CLAUDE_4_6_SONNET);
-    val res = new OrchestrationClient().chatCompletion(prompt, cfgCacheSupportingModel);
-
-    val readFromCacheOrJustCached =
-        Math.max(
-            res.getTokenUsage().getPromptTokensDetails().getCacheCreationTokens(),
-            res.getTokenUsage().getPromptTokensDetails().getCachedTokens());
-    assertThat(readFromCacheOrJustCached).isEqualTo(0);
-  }
-
-  @Test
   void testPromptCachingInvalidTTLGetsResetToDefault() {
     val prompt =
         new OrchestrationPrompt(
