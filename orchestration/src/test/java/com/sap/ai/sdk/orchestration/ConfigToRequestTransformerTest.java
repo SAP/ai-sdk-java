@@ -72,12 +72,10 @@ class ConfigToRequestTransformerTest {
   void withCachingConstraintsAppliedTooManyCachePoints() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
     final var maxCachedCheckpoints = cachingCfg.getMaxCheckpointsPerRequest();
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
     final var userMessages = new ArrayList<Message>();
-    // intentionally exceed number of checkpoints and tokens by 1
-    final var msgText = "bar ".repeat(minTokensPerCheckpoint + 1).trim();
+    // intentionally exceed the checkpoint cap by 1
     for (int i = 0; i <= maxCachedCheckpoints; i++) {
-      userMessages.add(new UserMessage(msgText, new CacheControl("5m")));
+      userMessages.add(new UserMessage("some text", new CacheControl("5m")));
     }
 
     final var withCappedCacheControl = normalizedCacheControls(userMessages, cachingCfg);
@@ -85,30 +83,24 @@ class ConfigToRequestTransformerTest {
   }
 
   @Test
-  void withCachingConstraintsAppliedTooFewTokensInCachePoints() {
+  void withCachingConstraintsPreservesCacheControlRegardlessOfTextLength() {
+    // The SDK must not filter breakpoints by estimated token count — that is the provider's job.
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var maxCachedCheckpoints = cachingCfg.getMaxCheckpointsPerRequest();
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
-    final var userMessages = new ArrayList<Message>();
-    // intentionally exceed number of checkpoints and tokens by 1
-    final var msgText = "bar ".repeat(minTokensPerCheckpoint - 1).trim();
-    for (int i = 0; i <= maxCachedCheckpoints; i++) {
-      userMessages.add(new UserMessage(msgText, new CacheControl("5m")));
-    }
+    // Single character, no spaces — previously this would have been silently dropped.
+    final var shortMessage = new UserMessage("x", new CacheControl("5m"));
+    // Compact JSON without spaces — also counts as 1 "token" under the old estimate.
+    final var denseMessage = new UserMessage("{\"k\":\"v\"}".repeat(100), new CacheControl("5m"));
 
-    final var withCappedCacheControl = normalizedCacheControls(userMessages, cachingCfg);
-    assertThat(withCappedCacheControl).isEmpty();
+    assertThat(normalizedCacheControls(List.of(shortMessage), cachingCfg)).hasSize(1);
+    assertThat(normalizedCacheControls(List.of(denseMessage), cachingCfg)).hasSize(1);
   }
 
   @Test
   void withCachingConstraintsAppliedInvalidTTL() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
     final var expectedTTL = cachingCfg.getDefaultTTLValue();
     final var invalidTTL = "99h";
-    final var userMessage =
-        new UserMessage(
-            "Hello world".repeat(minTokensPerCheckpoint + 1), new CacheControl(invalidTTL));
+    final var userMessage = new UserMessage("Hello world", new CacheControl(invalidTTL));
 
     final var withCappedCacheControl = normalizedCacheControls(List.of(userMessage), cachingCfg);
     assertThat(withCappedCacheControl).hasSize(1);
@@ -118,9 +110,7 @@ class ConfigToRequestTransformerTest {
   @Test
   void withCachingConstraintsAppliedSystemMessageCanBeCached() {
     final var cachingCfg = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    final var minTokensPerCheckpoint = cachingCfg.getMinTokensPerCheckpoint();
-    final var systemMessage =
-        new SystemMessage("Hello world".repeat(minTokensPerCheckpoint + 1), new CacheControl("5m"));
+    final var systemMessage = new SystemMessage("Hello world", new CacheControl("5m"));
 
     final var withCappedCacheControl = normalizedCacheControls(List.of(systemMessage), cachingCfg);
     assertThat(withCappedCacheControl).hasSize(1);
@@ -196,9 +186,7 @@ class ConfigToRequestTransformerTest {
   @Test
   void testFallbackCachingUsesEachModelWithoutMutatingTemplate() {
     var model = OrchestrationAiModel.CLAUDE_4_OPUS;
-    var tokens = ModelPromptCachingSupport.forModel(model).getMinTokensPerCheckpoint();
-    var template =
-        PromptTemplate.create(Message.user("word ".repeat(tokens + 1), new CacheControl("5m")));
+    var template = PromptTemplate.create(Message.user("some cached text", new CacheControl("5m")));
     var request =
         ConfigToRequestTransformer.toCompletionPostRequest(
             template,
@@ -238,11 +226,7 @@ class ConfigToRequestTransformerTest {
   @Test
   void testToolCheckpointIsPreservedOrRemovedForModel() {
     var model = ModelPromptCachingSupport.forModel(OrchestrationAiModel.CLAUDE_4_OPUS);
-    var tool =
-        new ToolMessage(
-            "call-id",
-            "word ".repeat(model.getMinTokensPerCheckpoint() + 1),
-            new CacheControl("5m"));
+    var tool = new ToolMessage("call-id", "some text", new CacheControl("5m"));
     assertThat(normalizedCacheControls(List.of(tool), model)).hasSize(1);
     assertThat(normalizedCacheControls(List.of(tool), ModelPromptCachingSupport.noCaching()))
         .isEmpty();
@@ -254,10 +238,9 @@ class ConfigToRequestTransformerTest {
     var json =
         """
         {"spec":{"template":[{"role":"system","content":[
-          {"type":"text","text":"%s","cache_control":{"type":"ephemeral"}}
+          {"type":"text","text":"some text","cache_control":{"type":"ephemeral"}}
         ]}]}}
-        """
-            .formatted("word ".repeat(model.getMinTokensPerCheckpoint() + 1));
+        """;
     var template = PromptTemplate.fromJson(json);
     var result = ConfigToRequestTransformer.toTemplateModuleConfig(template, model);
     var caches =
