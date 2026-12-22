@@ -96,6 +96,9 @@ public class RegressorConfig implements PredictRequestTaskConfig
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for RegressorConfig. */
+  protected RegressorConfig() {}
+
   /**
    * Set the task of this {@link RegressorConfig} instance and return the same instance.
    *
@@ -287,5 +290,10 @@ public class RegressorConfig implements PredictRequestTaskConfig
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link RegressorConfig} instance. No arguments are required. */
+  public static RegressorConfig create() {
+    return new RegressorConfig();
   }
 }

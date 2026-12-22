@@ -41,6 +41,9 @@ public class ErrorResponse
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for ErrorResponse. */
+  protected ErrorResponse() {}
+
   /**
    * Set the message of this {@link ErrorResponse} instance and return the same instance.
    *
@@ -232,5 +235,24 @@ public class ErrorResponse
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link ErrorResponse} instance
+   * with all required arguments.
+   */
+  public static Builder create() {
+    return message -> new ErrorResponse().message(message);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the message of this {@link ErrorResponse} instance.
+     *
+     * @param message What went wrong.
+     * @return The ErrorResponse instance.
+     */
+    ErrorResponse message(@Nonnull final String message);
   }
 }

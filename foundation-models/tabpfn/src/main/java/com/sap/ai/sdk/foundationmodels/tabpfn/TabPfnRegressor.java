@@ -1,5 +1,6 @@
 package com.sap.ai.sdk.foundationmodels.tabpfn;
 
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.FitMode;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictRequest;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.RegressorConfig;
@@ -8,7 +9,6 @@ import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.RegressorPredictPa
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.RegressorTabPFNConfig;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.AccessLevel;
@@ -83,8 +83,8 @@ public class TabPfnRegressor {
   /**
    * Predict regression targets using a previously cached server-side model.
    *
-   * @param modelId the {@code model_id} returned by an earlier call with {@code
-   *     fitMode("fit_with_cache")}.
+   * @param modelId the {@code model_id} returned by an earlier call with {@link
+   *     TabPfnFitMode#FIT_WITH_CACHE}.
    * @param xTest test features.
    * @return predicted mean values.
    */
@@ -102,14 +102,12 @@ public class TabPfnRegressor {
       @Nonnull final List<List<Object>> xTest,
       @Nonnull final RegressorOutputType outputType,
       @Nullable final List<Double> quantiles) {
-    final List<List<Object>> yTrain2d =
-        yTrain.stream().map(v -> List.<Object>of(v)).collect(Collectors.toList());
-    final var request =
-        new PredictRequest().taskConfig(buildTaskConfig(outputType, quantiles)).tabpfnSystems(null);
-    request.setCustomField("X_train", xTrain);
-    request.setCustomField("y_train", yTrain2d);
-    request.setCustomField("X_test", xTest);
-    return request;
+    return PredictRequest.create()
+        .taskConfig(buildTaskConfig(outputType, quantiles))
+        .xTest(TabPfnRequestConverter.toXTest(xTest))
+        .xTrain(TabPfnRequestConverter.toXTrain(xTrain))
+        .yTrain(TabPfnRequestConverter.toYTrain(yTrain))
+        .tabpfnSystems(null);
   }
 
   @Nonnull
@@ -119,34 +117,35 @@ public class TabPfnRegressor {
       @Nonnull final RegressorOutputType outputType,
       @Nullable final List<Double> quantiles) {
     final var request =
-        new PredictRequest().taskConfig(buildTaskConfig(outputType, quantiles)).tabpfnSystems(null);
+        PredictRequest.create()
+            .taskConfig(buildTaskConfig(outputType, quantiles))
+            .xTest(TabPfnRequestConverter.toXTest(xTest))
+            .tabpfnSystems(null);
     request.setCustomField("context", Map.of("model_id", modelId));
-    request.setCustomField("X_test", xTest);
     return request;
   }
 
   @Nonnull
   private RegressorConfig buildTaskConfig(
       @Nonnull final RegressorOutputType outputType, @Nullable final List<Double> quantiles) {
-    final var tabpfnConfig = new RegressorTabPFNConfig();
-    tabpfnConfig.setnPreprocessingJobs(null);
+    final var tabpfnConfig = RegressorTabPFNConfig.create().nPreprocessingJobs(null);
     if (nEstimators != null) {
-      tabpfnConfig.setnEstimators(nEstimators);
+      tabpfnConfig.nEstimators(nEstimators);
     }
     if (fitMode != null) {
-      tabpfnConfig.setCustomField("fit_mode", fitMode.getValue());
+      tabpfnConfig.fitMode(FitMode.fromValue(fitMode.getValue()));
     }
     if (randomState != null) {
-      tabpfnConfig.setRandomState(randomState);
+      tabpfnConfig.randomState(randomState);
     }
-    final var predictParams = new RegressorPredictParams().outputType(outputType);
+    final var predictParams = RegressorPredictParams.create().outputType(outputType);
     if (quantiles != null) {
       final float[] quantilesArr = new float[quantiles.size()];
       for (int i = 0; i < quantiles.size(); i++) {
         quantilesArr[i] = quantiles.get(i).floatValue();
       }
-      predictParams.setQuantiles(quantilesArr);
+      predictParams.quantiles(quantilesArr);
     }
-    return new RegressorConfig().tabpfnConfig(tabpfnConfig).predictParams(predictParams);
+    return RegressorConfig.create().tabpfnConfig(tabpfnConfig).predictParams(predictParams);
   }
 }

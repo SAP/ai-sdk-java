@@ -4,11 +4,11 @@ import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.ClassifierConfig;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.ClassifierOutputType;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.ClassifierPredictParams;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.ClassifierTabPFNConfig;
+import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.FitMode;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictRequest;
 import com.sap.ai.sdk.foundationmodels.tabpfn.generated.model.PredictResponse;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import lombok.AccessLevel;
@@ -83,8 +83,8 @@ public class TabPfnClassifier {
   /**
    * Predict class labels using a previously cached server-side model.
    *
-   * @param modelId the {@code model_id} returned by an earlier call with {@code
-   *     fitMode("fit_with_cache")}.
+   * @param modelId the {@code model_id} returned by an earlier call with {@link
+   *     TabPfnFitMode#FIT_WITH_CACHE}.
    * @param xTest test features.
    * @return predicted class labels.
    */
@@ -100,14 +100,12 @@ public class TabPfnClassifier {
       @Nonnull final List<Object> yTrain,
       @Nonnull final List<List<Object>> xTest,
       @Nonnull final ClassifierOutputType outputType) {
-    final var yTrain2d =
-        yTrain.stream().map(v -> (List<Object>) List.of(v)).collect(Collectors.toList());
-    final var request =
-        new PredictRequest().taskConfig(buildTaskConfig(outputType)).tabpfnSystems(null);
-    request.setCustomField("X_train", xTrain);
-    request.setCustomField("y_train", yTrain2d);
-    request.setCustomField("X_test", xTest);
-    return request;
+    return PredictRequest.create()
+        .taskConfig(buildTaskConfig(outputType))
+        .xTest(TabPfnRequestConverter.toXTest(xTest))
+        .xTrain(TabPfnRequestConverter.toXTrain(xTrain))
+        .yTrain(TabPfnRequestConverter.toYTrain(yTrain))
+        .tabpfnSystems(null);
   }
 
   @Nonnull
@@ -116,30 +114,31 @@ public class TabPfnClassifier {
       @Nonnull final List<List<Object>> xTest,
       @Nonnull final ClassifierOutputType outputType) {
     final var request =
-        new PredictRequest().taskConfig(buildTaskConfig(outputType)).tabpfnSystems(null);
+        PredictRequest.create()
+            .taskConfig(buildTaskConfig(outputType))
+            .xTest(TabPfnRequestConverter.toXTest(xTest))
+            .tabpfnSystems(null);
     request.setCustomField("context", Map.of("model_id", modelId));
-    request.setCustomField("X_test", xTest);
     return request;
   }
 
   @Nonnull
   private ClassifierConfig buildTaskConfig(@Nonnull final ClassifierOutputType outputType) {
-    final var tabpfnConfig = new ClassifierTabPFNConfig();
-    tabpfnConfig.setnPreprocessingJobs(null);
+    final var tabpfnConfig = ClassifierTabPFNConfig.create().nPreprocessingJobs(null);
     if (nEstimators != null) {
-      tabpfnConfig.setnEstimators(nEstimators);
+      tabpfnConfig.nEstimators(nEstimators);
     }
     if (fitMode != null) {
-      tabpfnConfig.setCustomField("fit_mode", fitMode.getValue());
+      tabpfnConfig.fitMode(FitMode.fromValue(fitMode.getValue()));
     }
     if (balanceProbabilities != null) {
-      tabpfnConfig.setBalanceProbabilities(balanceProbabilities);
+      tabpfnConfig.balanceProbabilities(balanceProbabilities);
     }
     if (randomState != null) {
-      tabpfnConfig.setRandomState(randomState);
+      tabpfnConfig.randomState(randomState);
     }
-    return new ClassifierConfig()
+    return ClassifierConfig.create()
         .tabpfnConfig(tabpfnConfig)
-        .predictParams(new ClassifierPredictParams().outputType(outputType));
+        .predictParams(ClassifierPredictParams.create().outputType(outputType));
   }
 }

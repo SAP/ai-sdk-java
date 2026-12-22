@@ -38,6 +38,9 @@ public class RegressorPredictParams
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for RegressorPredictParams. */
+  protected RegressorPredictParams() {}
+
   /**
    * Set the outputType of this {@link RegressorPredictParams} instance and return the same
    * instance.
@@ -209,5 +212,10 @@ public class RegressorPredictParams
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link RegressorPredictParams} instance. No arguments are required. */
+  public static RegressorPredictParams create() {
+    return new RegressorPredictParams();
   }
 }

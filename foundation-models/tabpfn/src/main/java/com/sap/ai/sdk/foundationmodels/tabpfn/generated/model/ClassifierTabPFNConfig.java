@@ -133,6 +133,9 @@ public class ClassifierTabPFNConfig
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for ClassifierTabPFNConfig. */
+  protected ClassifierTabPFNConfig() {}
+
   /**
    * Set the nEstimators of this {@link ClassifierTabPFNConfig} instance and return the same
    * instance.
@@ -740,5 +743,10 @@ public class ClassifierTabPFNConfig
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link ClassifierTabPFNConfig} instance. No arguments are required. */
+  public static ClassifierTabPFNConfig create() {
+    return new ClassifierTabPFNConfig();
   }
 }

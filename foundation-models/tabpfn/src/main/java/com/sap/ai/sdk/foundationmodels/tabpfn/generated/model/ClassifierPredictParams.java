@@ -37,6 +37,9 @@ public class ClassifierPredictParams
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for ClassifierPredictParams. */
+  protected ClassifierPredictParams() {}
+
   /**
    * Set the outputType of this {@link ClassifierPredictParams} instance and return the same
    * instance.
@@ -205,5 +208,10 @@ public class ClassifierPredictParams
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link ClassifierPredictParams} instance. No arguments are required. */
+  public static ClassifierPredictParams create() {
+    return new ClassifierPredictParams();
   }
 }

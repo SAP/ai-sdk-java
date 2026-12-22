@@ -40,6 +40,9 @@ public class PredictResponse
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for PredictResponse. */
+  protected PredictResponse() {}
+
   /**
    * Set the prediction of this {@link PredictResponse} instance and return the same instance.
    *
@@ -231,5 +234,48 @@ public class PredictResponse
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link PredictResponse}
+   * instance with all required arguments.
+   */
+  public static Builder create() {
+    return prediction ->
+        metadata ->
+            usage -> new PredictResponse().prediction(prediction).metadata(metadata).usage(usage);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the prediction of this {@link PredictResponse} instance.
+     *
+     * @param prediction The prediction of this {@link PredictResponse}
+     * @return The PredictResponse builder.
+     */
+    Builder1 prediction(@Nonnull final PredictResponsePrediction prediction);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the metadata of this {@link PredictResponse} instance.
+     *
+     * @param metadata The metadata of this {@link PredictResponse}
+     * @return The PredictResponse builder.
+     */
+    Builder2 metadata(@Nonnull final PredictResponseMetadata metadata);
+  }
+
+  /** Builder helper class. */
+  public interface Builder2 {
+    /**
+     * Set the usage of this {@link PredictResponse} instance.
+     *
+     * @param usage What the request used. Use it for metering.
+     * @return The PredictResponse instance.
+     */
+    PredictResponse usage(@Nonnull final InputUsage usage);
   }
 }

@@ -96,6 +96,9 @@ public class ClassifierConfig implements PredictRequestTaskConfig
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for ClassifierConfig. */
+  protected ClassifierConfig() {}
+
   /**
    * Set the task of this {@link ClassifierConfig} instance and return the same instance.
    *
@@ -287,5 +290,10 @@ public class ClassifierConfig implements PredictRequestTaskConfig
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link ClassifierConfig} instance. No arguments are required. */
+  public static ClassifierConfig create() {
+    return new ClassifierConfig();
   }
 }

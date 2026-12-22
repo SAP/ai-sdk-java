@@ -109,6 +109,9 @@ public class PredictRequestPart
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for PredictRequestPart. */
+  protected PredictRequestPart() {}
+
   /**
    * Set the taskConfig of this {@link PredictRequestPart} instance and return the same instance.
    *
@@ -374,5 +377,24 @@ public class PredictRequestPart
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link PredictRequestPart}
+   * instance with all required arguments.
+   */
+  public static Builder create() {
+    return taskConfig -> new PredictRequestPart().taskConfig(taskConfig);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the taskConfig of this {@link PredictRequestPart} instance.
+     *
+     * @param taskConfig The taskConfig of this {@link PredictRequestPart}
+     * @return The PredictRequestPart instance.
+     */
+    PredictRequestPart taskConfig(@Nonnull final PredictRequestTaskConfig taskConfig);
   }
 }

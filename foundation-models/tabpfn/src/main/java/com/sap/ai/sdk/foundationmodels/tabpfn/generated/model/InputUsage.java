@@ -53,6 +53,9 @@ public class InputUsage
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for InputUsage. */
+  protected InputUsage() {}
+
   /**
    * Set the xTrain of this {@link InputUsage} instance and return the same instance.
    *
@@ -182,6 +185,19 @@ public class InputUsage
   }
 
   /**
+   * Set the numCells of this {@link InputUsage} instance and return the same instance. This field
+   * is read-only in the API, but a setter is required for the step builder.
+   *
+   * @param numCells Total number of cells in the three tables.
+   * @return The same instance of this {@link InputUsage} class
+   */
+  @Nonnull
+  public InputUsage numCells(@Nonnull final Integer numCells) {
+    this.numCells = numCells;
+    return this;
+  }
+
+  /**
    * Total number of cells in the three tables.
    *
    * @return numCells The numCells of this {@link InputUsage} instance.
@@ -192,6 +208,30 @@ public class InputUsage
   }
 
   /**
+   * Set the numCells of this {@link InputUsage} instance. This field is read-only in the API, but a
+   * setter is required for deserialization.
+   *
+   * @param numCells Total number of cells in the three tables.
+   */
+  public void setNumCells(@Nonnull final Integer numCells) {
+    this.numCells = numCells;
+  }
+
+  /**
+   * Set the numPredictions of this {@link InputUsage} instance and return the same instance. This
+   * field is read-only in the API, but a setter is required for the step builder.
+   *
+   * @param numPredictions One for each test row. The &#x60;output_type&#x60; does not change this
+   *     number.
+   * @return The same instance of this {@link InputUsage} class
+   */
+  @Nonnull
+  public InputUsage numPredictions(@Nonnull final Integer numPredictions) {
+    this.numPredictions = numPredictions;
+    return this;
+  }
+
+  /**
    * One for each test row. The &#x60;output_type&#x60; does not change this number.
    *
    * @return numPredictions The numPredictions of this {@link InputUsage} instance.
@@ -199,6 +239,17 @@ public class InputUsage
   @Nonnull
   public Integer getNumPredictions() {
     return numPredictions;
+  }
+
+  /**
+   * Set the numPredictions of this {@link InputUsage} instance. This field is read-only in the API,
+   * but a setter is required for deserialization.
+   *
+   * @param numPredictions One for each test row. The &#x60;output_type&#x60; does not change this
+   *     number.
+   */
+  public void setNumPredictions(@Nonnull final Integer numPredictions) {
+    this.numPredictions = numPredictions;
   }
 
   /**
@@ -309,5 +360,94 @@ public class InputUsage
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link InputUsage} instance
+   * with all required arguments.
+   */
+  public static Builder create() {
+    return xTrain ->
+        yTrain ->
+            xTest ->
+                nEstimators ->
+                    numCells ->
+                        numPredictions ->
+                            new InputUsage()
+                                .xTrain(xTrain)
+                                .yTrain(yTrain)
+                                .xTest(xTest)
+                                .nEstimators(nEstimators)
+                                .numCells(numCells)
+                                .numPredictions(numPredictions);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the xTrain of this {@link InputUsage} instance.
+     *
+     * @param xTrain Shape of &#x60;X_train&#x60; as you sent it. Zero when the request has no
+     *     training data.
+     * @return The InputUsage builder.
+     */
+    Builder1 xTrain(@Nonnull final TableUsage xTrain);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the yTrain of this {@link InputUsage} instance.
+     *
+     * @param yTrain Shape of &#x60;y_train&#x60; as you sent it. Zero when the request has no
+     *     training data.
+     * @return The InputUsage builder.
+     */
+    Builder2 yTrain(@Nonnull final TableUsage yTrain);
+  }
+
+  /** Builder helper class. */
+  public interface Builder2 {
+    /**
+     * Set the xTest of this {@link InputUsage} instance.
+     *
+     * @param xTest Shape of &#x60;X_test&#x60; as you sent it.
+     * @return The InputUsage builder.
+     */
+    Builder3 xTest(@Nonnull final TableUsage xTest);
+  }
+
+  /** Builder helper class. */
+  public interface Builder3 {
+    /**
+     * Set the nEstimators of this {@link InputUsage} instance.
+     *
+     * @param nEstimators Ensemble size that the request used. Never null.
+     * @return The InputUsage builder.
+     */
+    Builder4 nEstimators(@Nonnull final Integer nEstimators);
+  }
+
+  /** Builder helper class. */
+  public interface Builder4 {
+    /**
+     * Set the numCells of this {@link InputUsage} instance.
+     *
+     * @param numCells Total number of cells in the three tables.
+     * @return The InputUsage builder.
+     */
+    Builder5 numCells(@Nonnull final Integer numCells);
+  }
+
+  /** Builder helper class. */
+  public interface Builder5 {
+    /**
+     * Set the numPredictions of this {@link InputUsage} instance.
+     *
+     * @param numPredictions One for each test row. The &#x60;output_type&#x60; does not change this
+     *     number.
+     * @return The InputUsage instance.
+     */
+    InputUsage numPredictions(@Nonnull final Integer numPredictions);
   }
 }

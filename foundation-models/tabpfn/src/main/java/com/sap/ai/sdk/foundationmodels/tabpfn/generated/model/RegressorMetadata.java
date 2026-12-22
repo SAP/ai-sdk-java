@@ -105,6 +105,9 @@ public class RegressorMetadata implements PredictResponseMetadata
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for RegressorMetadata. */
+  protected RegressorMetadata() {}
+
   /**
    * Set the testSetNumRows of this {@link RegressorMetadata} instance and return the same instance.
    *
@@ -408,5 +411,66 @@ public class RegressorMetadata implements PredictResponseMetadata
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link RegressorMetadata}
+   * instance with all required arguments.
+   */
+  public static Builder create() {
+    return testSetNumRows ->
+        testSetNumCols ->
+            packageVersion ->
+                tabpfnConfig ->
+                    new RegressorMetadata()
+                        .testSetNumRows(testSetNumRows)
+                        .testSetNumCols(testSetNumCols)
+                        .packageVersion(packageVersion)
+                        .tabpfnConfig(tabpfnConfig);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the testSetNumRows of this {@link RegressorMetadata} instance.
+     *
+     * @param testSetNumRows Number of rows that the model predicted.
+     * @return The RegressorMetadata builder.
+     */
+    Builder1 testSetNumRows(@Nonnull final Integer testSetNumRows);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the testSetNumCols of this {@link RegressorMetadata} instance.
+     *
+     * @param testSetNumCols Number of columns after encoding. This number can be different from the
+     *     number of columns that you sent.
+     * @return The RegressorMetadata builder.
+     */
+    Builder2 testSetNumCols(@Nonnull final Integer testSetNumCols);
+  }
+
+  /** Builder helper class. */
+  public interface Builder2 {
+    /**
+     * Set the packageVersion of this {@link RegressorMetadata} instance.
+     *
+     * @param packageVersion Version of the TabPFN package that made the prediction.
+     * @return The RegressorMetadata builder.
+     */
+    Builder3 packageVersion(@Nonnull final String packageVersion);
+  }
+
+  /** Builder helper class. */
+  public interface Builder3 {
+    /**
+     * Set the tabpfnConfig of this {@link RegressorMetadata} instance.
+     *
+     * @param tabpfnConfig The model settings that the request used.
+     * @return The RegressorMetadata instance.
+     */
+    RegressorMetadata tabpfnConfig(@Nonnull final RegressorTabPFNConfig tabpfnConfig);
   }
 }

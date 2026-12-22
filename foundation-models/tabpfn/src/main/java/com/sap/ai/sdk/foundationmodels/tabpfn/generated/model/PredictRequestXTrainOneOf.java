@@ -34,6 +34,9 @@ public class PredictRequestXTrainOneOf
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for PredictRequestXTrainOneOf. */
+  protected PredictRequestXTrainOneOf() {}
+
   /**
    * Set the url of this {@link PredictRequestXTrainOneOf} instance and return the same instance.
    *
@@ -158,5 +161,24 @@ public class PredictRequestXTrainOneOf
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link
+   * PredictRequestXTrainOneOf} instance with all required arguments.
+   */
+  public static Builder create() {
+    return url -> new PredictRequestXTrainOneOf().url(url);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the url of this {@link PredictRequestXTrainOneOf} instance.
+     *
+     * @param url A presigned GET URL of a CSV or Parquet file.
+     * @return The PredictRequestXTrainOneOf instance.
+     */
+    PredictRequestXTrainOneOf url(@Nonnull final String url);
   }
 }

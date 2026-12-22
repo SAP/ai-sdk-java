@@ -55,6 +55,10 @@
       <artifactId>cloudplatform-connectivity</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.sap.cloud.sdk.datamodel</groupId>
+      <artifactId>openapi-core-apache</artifactId>
+    </dependency>
+    <dependency>
       <groupId>com.sap.cloud.sdk.cloudplatform</groupId>
       <artifactId>connectivity-apache-httpclient5</artifactId>
     </dependency>
@@ -157,13 +161,17 @@
                   <inputSpec>${project.basedir}/src/main/resources/spec/tabpfn.json</inputSpec>
                   <apiPackage>com.sap.ai.sdk.foundationmodels.tabpfn.generated.api</apiPackage>
                   <modelPackage>com.sap.ai.sdk.foundationmodels.tabpfn.generated.model</modelPackage>
-                  <generateApis>false</generateApis>
+                  <apiPackage>com.sap.ai.sdk.foundationmodels.tabpfn.generated.client</apiPackage>
+                  <generateApis>true</generateApis>
                   <!-- Unskip once cloud-sdk is updated to 5.36.0 (version with generator fix) -->
                   <skip>true</skip>
                   <additionalProperties>
                     <library>apache-httpclient</library>
                     <enumUnknownDefaultCase>true</enumUnknownDefaultCase>
                     <useOneOfInterfaces>true</useOneOfInterfaces>
+                    <pojoBuilderMethodName>create</pojoBuilderMethodName>
+                    <pojoBuildMethodName/>
+                    <pojoConstructorVisibility>protected</pojoConstructorVisibility>
                     <useOneOfCreators>true</useOneOfCreators>
                     <useFloatArrays>true</useFloatArrays>
                     <!-- new: remove unassigned components -->

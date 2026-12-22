@@ -115,6 +115,9 @@ public class PredictRequest
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for PredictRequest. */
+  protected PredictRequest() {}
+
   /**
    * Set the taskConfig of this {@link PredictRequest} instance and return the same instance.
    *
@@ -483,5 +486,35 @@ public class PredictRequest
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link PredictRequest}
+   * instance with all required arguments.
+   */
+  public static Builder create() {
+    return taskConfig -> xTest -> new PredictRequest().taskConfig(taskConfig).xTest(xTest);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the taskConfig of this {@link PredictRequest} instance.
+     *
+     * @param taskConfig The taskConfig of this {@link PredictRequest}
+     * @return The PredictRequest builder.
+     */
+    Builder1 taskConfig(@Nonnull final PredictRequestTaskConfig taskConfig);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the xTest of this {@link PredictRequest} instance.
+     *
+     * @param xTest The xTest of this {@link PredictRequest}
+     * @return The PredictRequest instance.
+     */
+    PredictRequest xTest(@Nonnull final PredictRequestXTest xTest);
   }
 }

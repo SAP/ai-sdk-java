@@ -113,6 +113,9 @@ public class ClassifierMetadata implements PredictResponseMetadata
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for ClassifierMetadata. */
+  protected ClassifierMetadata() {}
+
   /**
    * Set the testSetNumRows of this {@link ClassifierMetadata} instance and return the same
    * instance.
@@ -511,5 +514,66 @@ public class ClassifierMetadata implements PredictResponseMetadata
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link ClassifierMetadata}
+   * instance with all required arguments.
+   */
+  public static Builder create() {
+    return testSetNumRows ->
+        testSetNumCols ->
+            packageVersion ->
+                tabpfnConfig ->
+                    new ClassifierMetadata()
+                        .testSetNumRows(testSetNumRows)
+                        .testSetNumCols(testSetNumCols)
+                        .packageVersion(packageVersion)
+                        .tabpfnConfig(tabpfnConfig);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the testSetNumRows of this {@link ClassifierMetadata} instance.
+     *
+     * @param testSetNumRows Number of rows that the model predicted.
+     * @return The ClassifierMetadata builder.
+     */
+    Builder1 testSetNumRows(@Nonnull final Integer testSetNumRows);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the testSetNumCols of this {@link ClassifierMetadata} instance.
+     *
+     * @param testSetNumCols Number of columns after encoding. This number can be different from the
+     *     number of columns that you sent.
+     * @return The ClassifierMetadata builder.
+     */
+    Builder2 testSetNumCols(@Nonnull final Integer testSetNumCols);
+  }
+
+  /** Builder helper class. */
+  public interface Builder2 {
+    /**
+     * Set the packageVersion of this {@link ClassifierMetadata} instance.
+     *
+     * @param packageVersion Version of the TabPFN package that made the prediction.
+     * @return The ClassifierMetadata builder.
+     */
+    Builder3 packageVersion(@Nonnull final String packageVersion);
+  }
+
+  /** Builder helper class. */
+  public interface Builder3 {
+    /**
+     * Set the tabpfnConfig of this {@link ClassifierMetadata} instance.
+     *
+     * @param tabpfnConfig The model settings that the request used.
+     * @return The ClassifierMetadata instance.
+     */
+    ClassifierMetadata tabpfnConfig(@Nonnull final ClassifierTabPFNConfig tabpfnConfig);
   }
 }

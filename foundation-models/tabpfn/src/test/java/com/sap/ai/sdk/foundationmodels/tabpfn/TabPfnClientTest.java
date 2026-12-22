@@ -121,7 +121,7 @@ class TabPfnClientTest {
                         "predict_params": { "output_type": "preds" }
                       },
                       "X_train": [[1.0, 2.0]],
-                      "y_train": [[0]],
+                      "y_train": [0],
                       "X_test": [[1.5, 2.5]]
                     }
                     """,
@@ -193,7 +193,7 @@ class TabPfnClientTest {
                         "predict_params": { "output_type": "mean" }
                       },
                       "X_train": [[1.0]],
-                      "y_train": [[2.5]],
+                      "y_train": [2.5],
                       "X_test": [[1.1]]
                     }
                     """,
@@ -321,7 +321,7 @@ class TabPfnClientTest {
                         "predict_params": { "output_type": "preds" }
                       },
                       "X_train": [[1.0]],
-                      "y_train": [[0]],
+                      "y_train": [0],
                       "X_test": [[1.5]]
                     }
                     """,
@@ -391,7 +391,7 @@ class TabPfnClientTest {
                         "predict_params": { "output_type": "quantiles", "quantiles": [0.1, 0.5, 0.9] }
                       },
                       "X_train": [[1.0], [2.0]],
-                      "y_train": [[1.5], [3.0]],
+                      "y_train": [1.5, 3.0],
                       "X_test": [[1.1], [2.1]]
                     }
                     """,
@@ -435,7 +435,7 @@ class TabPfnClientTest {
                         "predict_params": { "output_type": "mean" }
                       },
                       "X_train": [[1.0]],
-                      "y_train": [[2.5]],
+                      "y_train": [2.5],
                       "X_test": [[1.1]]
                     }
                     """,
@@ -492,5 +492,52 @@ class TabPfnClientTest {
     assertThatThrownBy(() -> client.classifier().predict(xTrain, yTrain, xTest))
         .isInstanceOf(ClientException.class)
         .hasMessageContaining("500");
+  }
+
+  @Test
+  void testRequestConverterCellTypes() {
+    stubFor(
+        post(urlPathEqualTo("/predict"))
+            .willReturn(
+                aResponse()
+                    .withBodyFile("classifyResponse.json")
+                    .withHeader("Content-Type", "application/json")));
+
+    final var xTrain =
+        List.of(
+            List.of(
+                (Object) true,
+                "cat",
+                1,
+                2.5,
+                new Object() {
+                  @Override
+                  public String toString() {
+                    return "custom";
+                  }
+                }));
+    final var yTrain = List.of((Object) 0);
+    final var xTest = List.of(List.of((Object) false));
+
+    client.classifier().predict(xTrain, yTrain, xTest);
+
+    verify(
+        postRequestedFor(urlPathEqualTo("/predict"))
+            .withRequestBody(
+                equalToJson(
+                    """
+                    {
+                      "task_config": {
+                        "task": "classification",
+                        "tabpfn_config": {},
+                        "predict_params": { "output_type": "preds" }
+                      },
+                      "X_train": [[true, "cat", 1, 2.5, "custom"]],
+                      "y_train": [0],
+                      "X_test": [[false]]
+                    }
+                    """,
+                    true,
+                    true)));
   }
 }

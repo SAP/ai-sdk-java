@@ -130,6 +130,9 @@ public class RegressorTabPFNConfig
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for RegressorTabPFNConfig. */
+  protected RegressorTabPFNConfig() {}
+
   /**
    * Set the nEstimators of this {@link RegressorTabPFNConfig} instance and return the same
    * instance.
@@ -691,5 +694,10 @@ public class RegressorTabPFNConfig
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /** Create a new {@link RegressorTabPFNConfig} instance. No arguments are required. */
+  public static RegressorTabPFNConfig create() {
+    return new RegressorTabPFNConfig();
   }
 }

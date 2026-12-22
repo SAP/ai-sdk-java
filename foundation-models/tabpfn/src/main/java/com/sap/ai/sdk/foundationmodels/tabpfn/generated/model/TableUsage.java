@@ -40,6 +40,9 @@ public class TableUsage
   @JsonAnySetter @JsonAnyGetter
   private final Map<String, Object> cloudSdkCustomFields = new LinkedHashMap<>();
 
+  /** Default constructor for TableUsage. */
+  protected TableUsage() {}
+
   /**
    * Set the numRows of this {@link TableUsage} instance and return the same instance.
    *
@@ -103,6 +106,19 @@ public class TableUsage
   }
 
   /**
+   * Set the numCells of this {@link TableUsage} instance and return the same instance. This field
+   * is read-only in the API, but a setter is required for the step builder.
+   *
+   * @param numCells &#x60;num_rows&#x60; times &#x60;num_cols&#x60;.
+   * @return The same instance of this {@link TableUsage} class
+   */
+  @Nonnull
+  public TableUsage numCells(@Nonnull final Integer numCells) {
+    this.numCells = numCells;
+    return this;
+  }
+
+  /**
    * &#x60;num_rows&#x60; times &#x60;num_cols&#x60;.
    *
    * @return numCells The numCells of this {@link TableUsage} instance.
@@ -110,6 +126,16 @@ public class TableUsage
   @Nonnull
   public Integer getNumCells() {
     return numCells;
+  }
+
+  /**
+   * Set the numCells of this {@link TableUsage} instance. This field is read-only in the API, but a
+   * setter is required for deserialization.
+   *
+   * @param numCells &#x60;num_rows&#x60; times &#x60;num_cols&#x60;.
+   */
+  public void setNumCells(@Nonnull final Integer numCells) {
+    this.numCells = numCells;
   }
 
   /**
@@ -210,5 +236,48 @@ public class TableUsage
       return "null";
     }
     return o.toString().replace("\n", "\n    ");
+  }
+
+  /**
+   * Create a type-safe, fluent-api builder object to construct a new {@link TableUsage} instance
+   * with all required arguments.
+   */
+  public static Builder create() {
+    return numRows ->
+        numCols ->
+            numCells -> new TableUsage().numRows(numRows).numCols(numCols).numCells(numCells);
+  }
+
+  /** Builder helper class. */
+  public interface Builder {
+    /**
+     * Set the numRows of this {@link TableUsage} instance.
+     *
+     * @param numRows Number of rows that you sent.
+     * @return The TableUsage builder.
+     */
+    Builder1 numRows(@Nonnull final Integer numRows);
+  }
+
+  /** Builder helper class. */
+  public interface Builder1 {
+    /**
+     * Set the numCols of this {@link TableUsage} instance.
+     *
+     * @param numCols Number of columns that you sent.
+     * @return The TableUsage builder.
+     */
+    Builder2 numCols(@Nonnull final Integer numCols);
+  }
+
+  /** Builder helper class. */
+  public interface Builder2 {
+    /**
+     * Set the numCells of this {@link TableUsage} instance.
+     *
+     * @param numCells &#x60;num_rows&#x60; times &#x60;num_cols&#x60;.
+     * @return The TableUsage instance.
+     */
+    TableUsage numCells(@Nonnull final Integer numCells);
   }
 }
