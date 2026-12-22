@@ -10,7 +10,10 @@ import com.sap.ai.sdk.foundationmodels.openai.OpenAiModel;
 import org.junit.jupiter.api.Test;
 
 class DeploymentTest {
-  /** Java end-to-end test specific configuration ID. "name":"config-java-e2e-test-gpt-5" */
+  /**
+   * Java end-to-end test specific configuration ID. "name":"config-java-e2e-test-gpt-5". DO NOT
+   * CHANGE! Otherwise, the createDelete test below will fail.
+   */
   public static final String CONFIG_ID = "e88f7dba-fd9c-4068-ab18-3306f2aa46bd";
 
   /**
