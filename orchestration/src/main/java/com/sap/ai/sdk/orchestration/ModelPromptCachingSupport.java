@@ -14,6 +14,10 @@ class ModelPromptCachingSupport {
   private static final ModelPromptCachingSupport NOT_SUPPORTED =
       new ModelPromptCachingSupport(0, "0m", "5m");
 
+  // For models not in the table, pass cache_control through unchanged — the provider decides.
+  private static final ModelPromptCachingSupport UNKNOWN =
+      new ModelPromptCachingSupport(Integer.MAX_VALUE, ".*", "5m");
+
   private static final Map<String, ModelPromptCachingSupport> PROMPT_CACHING_SUPPORT =
       Collections.unmodifiableMap(
           new HashMap<>() {
@@ -73,7 +77,7 @@ class ModelPromptCachingSupport {
     if (modelName == null || modelName.isEmpty()) {
       return NOT_SUPPORTED;
     }
-    return PROMPT_CACHING_SUPPORT.getOrDefault(modelName, NOT_SUPPORTED);
+    return PROMPT_CACHING_SUPPORT.getOrDefault(modelName, UNKNOWN);
   }
 
   /**
