@@ -83,7 +83,14 @@ class ScenarioTest {
     val aiModelList = new ScenarioController().getModels().getResources();
 
     val internalOnlyModels =
-        Set.of("abap-codestral", "abap-starcoder2-7b", "qwen3.8-27b-dev-preview", "nova-core", "gpt-6.3-astra-dev-preview", "gpt-6.2-sol-dev-preview", "gpt-6.2-astra-dev-preview");
+        Set.of(
+            "abap-codestral",
+            "abap-starcoder2-7b",
+            "qwen3.8-27b-dev-preview",
+            "nova-core",
+            "gpt-6.3-astra-dev-preview",
+            "gpt-6.2-sol-dev-preview",
+            "gpt-6.2-astra-dev-preview");
 
     val servedDeprecatedModels =
         Set.of(
