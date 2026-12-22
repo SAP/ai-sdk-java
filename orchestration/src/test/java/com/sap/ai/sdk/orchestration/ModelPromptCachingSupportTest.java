@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Test;
 class ModelPromptCachingSupportTest {
 
   @Test
-  void forModelReturnsNoCachingForUnknownModel() {
+  void forModelPassesThroughCacheControlForUnknownModel() {
     final var unknownModelName = "unknownModel";
+    final var config = ModelPromptCachingSupport.forModel(unknownModelName);
 
-    assertThat(ModelPromptCachingSupport.forModel(unknownModelName))
-        .isEqualTo(ModelPromptCachingSupport.noCaching());
+    assertThat(config).isNotEqualTo(ModelPromptCachingSupport.noCaching());
+    assertThat(config.getMaxCheckpointsPerRequest()).isEqualTo(Integer.MAX_VALUE);
+    assertThat(config.supportsTTLValue("5m")).isTrue();
+    assertThat(config.supportsTTLValue("1h")).isTrue();
+    assertThat(config.supportsTTLValue("anything")).isTrue();
   }
 
   @Test
