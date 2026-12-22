@@ -197,7 +197,7 @@ class ConfigToRequestTransformerTest {
             request.getConfig().getModules();
     var primary = (Template) modules.values().get(0).getPromptTemplating().getPrompt();
     var fallback = (Template) modules.values().get(1).getPromptTemplating().getPrompt();
-    assertThat(cacheControl(primary)).isNull();
+    assertThat(cacheControl(primary)).isNotNull();
     assertThat(cacheControl(fallback)).isNotNull();
     assertThat(cacheControl((Template) template.toLowLevel())).isNotNull();
   }
@@ -266,5 +266,24 @@ class ConfigToRequestTransformerTest {
                 .scenario("scenario")
                 .name("name")
                 .version("1"));
+  }
+
+  @Test
+  void withCachingConstraintsPreservedForUnknownModel() {
+    // Unknown models pass cache_control through unchanged so new models work without an SDK update.
+    final var unknownModel = ModelPromptCachingSupport.forModel("anthropic--claude-5-opus");
+    final var message = new UserMessage("x", new CacheControl("5m"));
+    final var customTtlMessage = new UserMessage("x", new CacheControl("1h"));
+
+    assertThat(normalizedCacheControls(List.of(message), unknownModel)).hasSize(1);
+    assertThat(normalizedCacheControls(List.of(message), unknownModel).get(0).get("ttl").asText())
+        .isEqualTo("5m");
+    // Custom TTL values are also passed through unchanged for unknown models.
+    assertThat(
+            normalizedCacheControls(List.of(customTtlMessage), unknownModel)
+                .get(0)
+                .get("ttl")
+                .asText())
+        .isEqualTo("1h");
   }
 }
