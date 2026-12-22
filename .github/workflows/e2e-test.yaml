@@ -28,9 +28,9 @@ jobs:
         id: filter
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ matrix.branch }}" = "v1" ] && [ "${{ github.event.schedule }}" = "15 1 * * MON-FRI" ]; then
+            if [ "${{ matrix.branch }}" = "v1" ] && [ "${{ github.event.schedule }}" = "15 20 * * MON-FRI" ]; then
               echo "run=true" >> $GITHUB_OUTPUT
-            elif [ "${{ matrix.branch }}" = "main" ] && [ "${{ github.event.schedule }}" = "15 2 * * MON-FRI" ]; then
+            elif [ "${{ matrix.branch }}" = "main" ] && [ "${{ github.event.schedule }}" = "15 21 * * MON-FRI" ]; then
               echo "run=true" >> $GITHUB_OUTPUT
             else
               echo "run=false" >> $GITHUB_OUTPUT
