@@ -29,9 +29,13 @@ class ScenarioTest {
     // Gather AI Core's list of available OpenAI models
     val aiModelList = new ScenarioController().getModels().getResources();
 
+    val internalOnlyModels =
+        Set.of("gpt-6.3-astra-dev-preview", "gpt-6.2-astra-dev-preview", "gpt-6.2-sol-dev-preview");
+
     val availableOpenAiModels =
         aiModelList.stream()
             .filter(model -> model.getExecutableId().equals("azure-openai"))
+            .filter(model -> !internalOnlyModels.contains(model.getModel()))
             .collect(
                 () -> new HashMap<String, Boolean>(),
                 (list, model) -> list.put(model.getModel(), isDeprecated(model)),
@@ -75,7 +79,14 @@ class ScenarioTest {
     val aiModelList = new ScenarioController().getModels().getResources();
 
     val internalOnlyModels =
-        Set.of("abap-codestral", "abap-starcoder2-7b", "qwen3.8-27b-dev-preview", "nova-core");
+        Set.of(
+            "abap-codestral",
+            "abap-starcoder2-7b",
+            "qwen3.8-27b-dev-preview",
+            "nova-core",
+            "gpt-6.3-astra-dev-preview",
+            "gpt-6.2-sol-dev-preview",
+            "gpt-6.2-astra-dev-preview");
 
     val availableOrchestrationModels =
         aiModelList.stream()
