@@ -2,7 +2,7 @@ name: "End-to-end Tests"
 on:
   workflow_dispatch:
   schedule:
-    - cron: 15 20 * * MON-FRI # v1, runs one hour before main
+    - cron: 15 20 * * MON-FRI # v1, runs one hour before main branch
     - cron: 15 21 * * MON-FRI # main
 
 env:
