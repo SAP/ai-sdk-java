@@ -23,6 +23,8 @@
 - [Orchestration] Added `GraniteGuardianFilter` for input and output content filtering using IBM Granite Guardian 4.1.
 - [Tabular AI Orchestration] Added `TabularOrchestrationClient` in `com.sap.ai.sdk:tabular-orchestration` for tabular predictions. Currently in beta, unstable.
 - [Context Registry] Added `ContextRegistryClient` in `com.sap.ai.sdk:context-registry` for setting up tabular predictions.
+- [Orchestration] Added `CLAUDE_5_5_HAIKU`, `CLAUDE_5_5_SONNET`, `CLAUDE_5_5_OPUS`, `GPT_61_TERRA`, `GEMINI_4_HYDROGEN`, `GEMINI_4_CARBON`, `GEMINI_4_NEON`, and `GEMINI_4_ARGON` to model list in `OrchestrationAiModel`.
+- [OpenAI] Added `GPT_61_TERRA` to model list in `OpenAiModel`.
 
 ### 📈 Improvements
 
