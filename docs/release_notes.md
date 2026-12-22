@@ -30,4 +30,5 @@
 
 ### 🐛 Fixed Issues
 
--
+- [Orchestration] The `cache_control` parameter is not removed from requests that have few expected tokens anymore.
+- [Orchestration] The `cache_control` parameter is passed through also for models that do not explicitly support prompt caching, enabling prompt caching on custom models.
