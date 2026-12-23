@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
@@ -315,6 +316,7 @@ class OrchestrationTest {
 
   @Test
   @DisabledIfSystemProperty(named = "aicore.landscape", matches = "production")
+  @Disabled("Disabled until sharepoint instance is set up again.")
   void testGroundingSharepoint() {
     assertThat(System.getProperty("aicore.landscape")).isNotEqualTo("production");
     var response = service.groundingSharepoint("What is the secret for the AI SDK e2e test?");
