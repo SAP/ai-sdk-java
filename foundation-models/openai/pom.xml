@@ -130,6 +130,11 @@
       <artifactId>openai-java-core</artifactId>
       <optional>true</optional>
     </dependency>
+    <dependency>
+      <groupId>com.openai</groupId>
+      <artifactId>openai-java-runtime</artifactId>
+      <optional>true</optional>
+    </dependency>
     <!-- scope "provided" -->
     <dependency>
       <groupId>org.projectlombok</groupId>

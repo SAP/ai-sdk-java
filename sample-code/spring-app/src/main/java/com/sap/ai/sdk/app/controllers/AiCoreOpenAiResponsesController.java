@@ -11,7 +11,6 @@ import com.sap.cloud.sdk.cloudplatform.thread.ThreadContextExecutors;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
 
 /** Endpoints for OpenAI Responses API operations. */
-@Slf4j
 @RestController
 @SuppressWarnings("unused")
 public class AiCoreOpenAiResponsesController {
@@ -87,7 +85,7 @@ public class AiCoreOpenAiResponsesController {
                 .forEach(event ->
                     event
                         .outputTextDelta()
-                        .ifPresent(delta -> OpenAiController.send(emitter, delta.delta())));
+                        .ifPresent(delta -> OpenAiController.send(emitter, delta.deltaOrThrow())));
           } finally {
             emitter.complete();
           }
@@ -143,12 +141,12 @@ public class AiCoreOpenAiResponsesController {
 
   @Nonnull
   private static String extractText(@Nonnull final Response response) {
-    return response.output().stream()
+    return response.outputOrThrow().stream()
         .filter(ResponseOutputItem::isMessage)
         .map(ResponseOutputItem::asMessage)
-        .flatMap(message -> message.content().stream())
+        .flatMap(message -> message.contentOrThrow().stream())
         .filter(ResponseOutputMessage.Content::isOutputText)
-        .map(text -> text.asOutputText().text())
+        .map(text -> text.asOutputText().textOrThrow())
         .collect(Collectors.joining());
   }
 }

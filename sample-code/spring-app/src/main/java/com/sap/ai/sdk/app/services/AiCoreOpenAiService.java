@@ -24,13 +24,11 @@ import com.sap.ai.sdk.foundationmodels.openai.AiCoreOpenAiClient;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
 
 /** Service class for the OpenAI Responses API. */
 @Service
-@Slf4j
 public class AiCoreOpenAiService {
 
   private static final ResponseService RESPONSE_CLIENT =
@@ -57,7 +55,7 @@ public class AiCoreOpenAiService {
   @Nonnull
   public StreamResponse<ResponseStreamEvent> createStreamingResponse(@Nonnull final String input) {
     val params =
-        ResponseCreateParams.builder().input(input).model(ChatModel.GPT_5).store(false).build();
+        ResponseCreateParams.builder().input(input).model(ChatModel.GPT_6_LUNA).store(false).build();
     return RESPONSE_CLIENT.createStreaming(params);
   }
 
@@ -124,7 +122,7 @@ public class AiCoreOpenAiService {
     while (response.status().filter(ResponseStatus.QUEUED::equals).isPresent()
         || response.status().filter(ResponseStatus.IN_PROGRESS::equals).isPresent()) {
       Thread.sleep(2000);
-      response = retrieveResponse(response.id());
+      response = retrieveResponse(response.idOrThrow());
     }
     return response;
   }
