@@ -102,6 +102,12 @@
         <artifactId>jackson-annotations</artifactId>
         <version>${jackson-annotations.version}</version>
       </dependency>
+      <!-- Align commons-lang3 with Spring Boot BOM (cloudplatform-connectivity manages 3.21.0) -->
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-lang3</artifactId>
+        <version>3.22.0</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -142,6 +148,10 @@
     <dependency>
       <groupId>com.sap.ai.sdk.foundationmodels</groupId>
       <artifactId>anthropic</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.sap.ai.sdk.foundationmodels</groupId>
+      <artifactId>tabpfn</artifactId>
     </dependency>
     <dependency>
       <groupId>com.anthropic</groupId>
