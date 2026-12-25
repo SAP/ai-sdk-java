@@ -83,7 +83,7 @@
     <logback.version>1.6.8</logback.version>
     <caffeine.version>3.3.1</caffeine.version>
     <commons-codec.version>1.23.0</commons-codec.version>
-    <japicmp.version>0.28.0</japicmp.version>
+    <japicmp.version>1.0.0</japicmp.version>
     <openai-java.version>4.119.0</openai-java.version>
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
@@ -1093,7 +1093,7 @@ https://gitbox.apache.org/repos/asf?p=maven-pmd-plugin.git;a=blob_plain;f=src/ma
             <plugin>
               <groupId>org.apache.maven.plugins</groupId>
               <artifactId>maven-source-plugin</artifactId>
-              <version>3.4.0</version>
+              <version>3.5.0</version>
               <executions>
                 <execution>
                   <id>attach-sources</id>
