@@ -59,28 +59,28 @@
     <project.build.outputTimestamp>2025-04-03T13:23:00Z</project.build.outputTimestamp>
     <cloud-sdk.version>5.35.0</cloud-sdk.version>
     <junit-jupiter.version>6.1.3</junit-jupiter.version>
-    <wiremock.version>3.13.2</wiremock.version>
+    <wiremock.version>3.13.3</wiremock.version>
     <assertj-core.version>3.27.7</assertj-core.version>
     <slf4j.version>2.0.20</slf4j.version>
     <checkstyle.version>14.5.0</checkstyle.version>
     <system-stubs.version>2.1.3</system-stubs.version>
     <surefire.version>3.7.0</surefire.version>
     <spring-ai.version>1.1.8</spring-ai.version>
-    <spring-aop.version>7.1.0</spring-aop.version>
-    <spring-context.version>7.1.0</spring-context.version>
-    <spring-expressions.version>7.1.0</spring-expressions.version>
-    <spring-core.version>7.1.0</spring-core.version>
-    <spring-beans.version>7.1.0</spring-beans.version>
-    <spring-messaging.version>7.1.0</spring-messaging.version>
-    <reactor-core.version>3.9.0</reactor-core.version>
-    <dotenv-java.version>3.2.0</dotenv-java.version>
+    <spring-aop.version>7.1.1</spring-aop.version>
+    <spring-context.version>7.1.1</spring-context.version>
+    <spring-expressions.version>7.1.1</spring-expressions.version>
+    <spring-core.version>7.1.1</spring-core.version>
+    <spring-beans.version>7.1.1</spring-beans.version>
+    <spring-messaging.version>7.1.1</spring-messaging.version>
+    <reactor-core.version>3.9.1</reactor-core.version>
+    <dotenv-java.version>3.3.0</dotenv-java.version>
     <mockito.version>5.25.0</mockito.version>
-    <javaparser.version>3.28.2</javaparser.version>
+    <javaparser.version>3.29.0</javaparser.version>
     <jsonschema-generator.version>4.38.0</jsonschema-generator.version>
     <jackson.version>2.23.1</jackson.version>
     <jackson-annotations.version>2.23</jackson-annotations.version>
     <jackson3.version>3.3.1</jackson3.version>
-    <logback.version>1.6.8</logback.version>
+    <logback.version>1.6.10</logback.version>
     <caffeine.version>3.3.1</caffeine.version>
     <commons-codec.version>1.23.0</commons-codec.version>
     <japicmp.version>1.0.0</japicmp.version>
@@ -88,11 +88,11 @@
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
     <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
-    <micrometer.version>1.18.0</micrometer.version>
+    <micrometer.version>1.18.1</micrometer.version>
     <json.version>20261213</json.version>
     <snakeyaml.version>2.7</snakeyaml.version>
     <jspecify.version>1.0.1</jspecify.version>
-    <errorprone.version>2.53.0</errorprone.version>
+    <errorprone.version>2.54.0</errorprone.version>
     <!-- CVE fixes -->
     <bouncycastle.version>1.87</bouncycastle.version>
     <kotlin.version>2.5.0</kotlin.version>
