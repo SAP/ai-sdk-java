@@ -124,7 +124,7 @@ public class AiCoreOpenAiService {
     while (response.status().filter(ResponseStatus.QUEUED::equals).isPresent()
         || response.status().filter(ResponseStatus.IN_PROGRESS::equals).isPresent()) {
       Thread.sleep(2000);
-      response = retrieveResponse(response.id());
+      response = retrieveResponse(response.id().orElseThrow());
     }
     return response;
   }

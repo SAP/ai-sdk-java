@@ -84,7 +84,7 @@
     <logback.version>1.6.10</logback.version>
     <commons-codec.version>1.23.0</commons-codec.version>
     <japicmp.version>1.0.0</japicmp.version>
-    <openai-java.version>4.119.0</openai-java.version>
+    <openai-java.version>5.12.1</openai-java.version>
     <!-- conflicts resolution -->
     <httpcomponents-core5.version>5.5.1</httpcomponents-core5.version>
     <httpcomponents-client5.version>5.7</httpcomponents-client5.version>
@@ -436,6 +436,11 @@
       <dependency>
         <groupId>com.openai</groupId>
         <artifactId>openai-java-core</artifactId>
+        <version>${openai-java.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.openai</groupId>
+        <artifactId>openai-java-runtime</artifactId>
         <version>${openai-java.version}</version>
       </dependency>
     </dependencies>

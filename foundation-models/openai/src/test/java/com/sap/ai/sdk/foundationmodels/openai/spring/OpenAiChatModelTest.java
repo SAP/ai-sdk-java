@@ -39,7 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
@@ -232,11 +232,11 @@ public class OpenAiChatModelTest {
     val prompt2 = new Prompt("And what is the typical food there?");
 
     cl.prompt(prompt1)
-        .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "test-conversation"))
+        .advisors(spec -> spec.param(MemoryAdvisor.CONVERSATION_ID, "test-conversation"))
         .call()
         .content();
     cl.prompt(prompt2)
-        .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, "test-conversation"))
+        .advisors(spec -> spec.param(MemoryAdvisor.CONVERSATION_ID, "test-conversation"))
         .call()
         .content();
     // The response is not important

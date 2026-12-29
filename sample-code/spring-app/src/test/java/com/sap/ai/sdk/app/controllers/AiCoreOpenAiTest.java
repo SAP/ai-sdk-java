@@ -34,14 +34,14 @@ class AiCoreOpenAiTest {
     assertThat(response).isNotNull();
     assertThat(response.output()).isNotNull();
 
-    final var reasoningOutput = response.output().get(0);
+    final var reasoningOutput = response.output().orElseThrow().get(0);
     assertThat(reasoningOutput.isReasoning()).isTrue();
-    final var messageOutput = response.output().get(1);
+    final var messageOutput = response.output().orElseThrow().get(1);
     assertThat(messageOutput.isMessage()).isTrue();
     assertThat(messageOutput.asMessage().content()).isNotEmpty();
-    final var content = messageOutput.asMessage().content().get(0);
+    final var content = messageOutput.asMessage().content().orElseThrow().get(0);
     assertThat(content.isOutputText()).isTrue();
-    assertThat(content.asOutputText().text()).containsIgnoringCase("Paris");
+    assertThat(content.asOutputText().text().orElse("")).containsIgnoringCase("Paris");
   }
 
   @Test
@@ -52,15 +52,18 @@ class AiCoreOpenAiTest {
             assertThat(event.isValid()).isTrue();
 
             if (event.isCompleted()) {
-              final var response = event.asCompleted().response();
+              final var response = event.asCompleted().response().orElseThrow();
               assertThat(response.output()).isNotEmpty();
               final var message =
-                  response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+                  response.output().orElseThrow().stream()
+                      .filter(ResponseOutputItem::isMessage)
+                      .findFirst();
               assertThat(message).isPresent();
-              final var content = message.get().asMessage().content();
+              final var content = message.get().asMessage().content().orElseThrow();
               assertThat(content).isNotEmpty();
               assertThat(content.get(0).isOutputText()).isTrue();
-              assertThat(content.get(0).asOutputText().text()).containsIgnoringCase("Paris");
+              assertThat(content.get(0).asOutputText().text().orElse(""))
+                  .containsIgnoringCase("Paris");
             }
           });
     }
@@ -69,14 +72,14 @@ class AiCoreOpenAiTest {
   @Test
   void testRetrieveResponse() {
     final var created = service.createPersistentResponse("Say hi.", false);
-    assertThat(created.id()).isNotBlank();
+    assertThat(created.id().orElse("")).isNotBlank();
 
-    final var retrieved = service.retrieveResponse(created.id());
+    final var retrieved = service.retrieveResponse(created.id().orElseThrow());
     assertThat(retrieved).isNotNull();
     assertThat(retrieved.id()).isEqualTo(created.id());
 
     // Cleanup
-    service.deleteResponse(created.id());
+    service.deleteResponse(created.id().orElseThrow());
   }
 
   @Test
@@ -87,23 +90,23 @@ class AiCoreOpenAiTest {
                 + " systems from the 1960s to today. Include subsections, citations, and concrete"
                 + " examples for every decade.",
             true);
-    assertThat(created.id()).isNotBlank();
+    assertThat(created.id().orElse("")).isNotBlank();
 
-    final var cancelled = service.cancelResponse(created.id());
+    final var cancelled = service.cancelResponse(created.id().orElseThrow());
     assertThat(cancelled).isNotNull();
     assertThat(cancelled.id()).isEqualTo(created.id());
     assertThat(cancelled.status()).contains(ResponseStatus.CANCELLED);
 
     // Cleanup
-    service.deleteResponse(created.id());
+    service.deleteResponse(created.id().orElseThrow());
   }
 
   @Test
   void testDeleteResponse() {
     final var created = service.createPersistentResponse("Say hi.", false);
-    assertThat(created.id()).isNotBlank();
+    assertThat(created.id().orElse("")).isNotBlank();
 
-    assertThatNoException().isThrownBy(() -> service.deleteResponse(created.id()));
+    assertThatNoException().isThrownBy(() -> service.deleteResponse(created.id().orElseThrow()));
   }
 
   @Test
@@ -117,31 +120,44 @@ class AiCoreOpenAiTest {
             s -> assertThat(s).contains(ResponseStatus.FAILED));
     assertThat(response.output()).isNotEmpty();
     final var message =
-        response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
-    assertThat(message).isPresent();
-    assertThat(message.get().asMessage().content().get(0).asOutputText().text()).isNotBlank();
-  }
-
-  @Test
-  void testMultiTurnResponse() {
-    final var first = service.createPersistentResponse("Count to 3 in Spanish.", false);
-    assertThat(first.id()).isNotBlank();
-
-    final var followUp =
-        service.createMultiTurnResponse("What did I just ask you to count to?", first.id());
-    assertThat(followUp).isNotNull();
-    assertThat(followUp.previousResponseId()).contains(first.id());
-    final var message =
-        followUp.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+        response.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
     assertThat(message).isPresent();
     assertThat(
             message
                 .get()
                 .asMessage()
                 .content()
+                .orElseThrow()
                 .get(0)
                 .asOutputText()
                 .text()
+                .orElse(""))
+        .isNotBlank();
+  }
+
+  @Test
+  void testMultiTurnResponse() {
+    final var first = service.createPersistentResponse("Count to 3 in Spanish.", false);
+    assertThat(first.id().orElse("")).isNotBlank();
+
+    final var followUp =
+        service.createMultiTurnResponse(
+            "What did I just ask you to count to?", first.id().orElseThrow());
+    assertThat(followUp).isNotNull();
+    assertThat(followUp.previousResponseId()).contains(first.id().orElseThrow());
+    final var message =
+        followUp.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
+    assertThat(message).isPresent();
+    assertThat(
+            message
+                .get()
+                .asMessage()
+                .content()
+                .orElseThrow()
+                .get(0)
+                .asOutputText()
+                .text()
+                .orElse("")
                 .toLowerCase(Locale.ROOT))
         .containsAnyOf("three", "3");
   }
@@ -150,12 +166,14 @@ class AiCoreOpenAiTest {
   void testToolCalling() {
     final var response = service.createResponseWithTools("What is the weather in Berlin today?");
     assertThat(response).isNotNull();
-    assertThat(response.output()).isNotEmpty();
+    assertThat(response.output().orElseThrow()).isNotEmpty();
     final var functionCall =
-        response.output().stream().filter(ResponseOutputItem::isFunctionCall).findFirst();
+        response.output().orElseThrow().stream()
+            .filter(ResponseOutputItem::isFunctionCall)
+            .findFirst();
     assertThat(functionCall).isPresent();
-    assertThat(functionCall.get().asFunctionCall().name()).isEqualTo("get_weather");
-    assertThat(functionCall.get().asFunctionCall().arguments()).contains("Berlin");
+    assertThat(functionCall.get().asFunctionCall().name().orElse("")).isEqualTo("get_weather");
+    assertThat(functionCall.get().asFunctionCall().arguments().orElseThrow()).contains("Berlin");
   }
 
   @Test
@@ -168,13 +186,25 @@ class AiCoreOpenAiTest {
     assertThat(response.reasoning().isPresent()).isTrue();
     assertThat(response.reasoning().get().effort()).contains(ReasoningEffort.HIGH);
     final var reasoning =
-        response.output().stream().filter(ResponseOutputItem::isReasoning).findFirst();
+        response.output().orElseThrow().stream()
+            .filter(ResponseOutputItem::isReasoning)
+            .findFirst();
     assertThat(reasoning).isPresent();
     assertThat(reasoning.get().asReasoning().summary()).isNotEmpty();
     final var message =
-        response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+        response.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
     assertThat(message).isPresent();
-    assertThat(message.get().asMessage().content().get(0).asOutputText().text()).contains("80");
+    assertThat(
+            message
+                .get()
+                .asMessage()
+                .content()
+                .orElseThrow()
+                .get(0)
+                .asOutputText()
+                .text()
+                .orElse(""))
+        .contains("80");
   }
 
   @Test
@@ -183,9 +213,10 @@ class AiCoreOpenAiTest {
         service.createStructuredResponse("Extract the name and age from: John is 30 years old.");
     assertThat(response).isNotNull();
     final var message =
-        response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+        response.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
     assertThat(message).isPresent();
-    final var text = message.get().asMessage().content().get(0).asOutputText().text();
+    final var text =
+        message.get().asMessage().content().orElseThrow().get(0).asOutputText().text().orElse("");
     final var parsed = new ObjectMapper().readValue(text, Map.class);
     assertThat(parsed.get("name")).isEqualTo("John");
     assertThat(parsed.get("age")).isEqualTo(30);
@@ -213,9 +244,10 @@ class AiCoreOpenAiTest {
     final var response = service.createStatelessMultiTurnResponse(messages);
     assertThat(response).isNotNull();
     final var message =
-        response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+        response.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
     assertThat(message).isPresent();
-    final var text = message.get().asMessage().content().get(0).asOutputText().text();
+    final var text =
+        message.get().asMessage().content().orElseThrow().get(0).asOutputText().text().orElse("");
     assertThat(text).containsIgnoringCase("cinco");
   }
 
@@ -223,17 +255,17 @@ class AiCoreOpenAiTest {
   void testTruncation() {
     final var first =
         service.createPersistentResponse("Write a short poem about the ocean.", false);
-    assertThat(first.id()).isNotBlank();
+    assertThat(first.id().orElse("")).isNotBlank();
 
     final var response =
-        service.createResponseWithTruncation("Summarize what I asked.", first.id());
+        service.createResponseWithTruncation("Summarize what I asked.", first.id().orElseThrow());
     assertThat(response).isNotNull();
-    assertThat(response.previousResponseId()).contains(first.id());
+    assertThat(response.previousResponseId()).contains(first.id().orElseThrow());
     assertThat(response.truncation()).contains(Truncation.AUTO);
     final var message =
-        response.output().stream().filter(ResponseOutputItem::isMessage).findFirst();
+        response.output().orElseThrow().stream().filter(ResponseOutputItem::isMessage).findFirst();
     assertThat(message).isPresent();
-    assertThat(message.get().asMessage().content()).isNotEmpty();
+    assertThat(message.get().asMessage().content().orElseThrow()).isNotEmpty();
   }
 
   @Test
@@ -254,6 +286,7 @@ class AiCoreOpenAiTest {
     assertThat(second.promptCacheKey()).contains(cacheKey);
     assertThat(second.usage().isPresent()).isTrue();
 
-    assertThat(second.usage().get().inputTokensDetails().cachedTokens()).isGreaterThanOrEqualTo(0);
+    assertThat(second.usage().get().inputTokensDetails().orElseThrow().cachedTokens().orElseThrow())
+        .isGreaterThanOrEqualTo(0);
   }
 }
