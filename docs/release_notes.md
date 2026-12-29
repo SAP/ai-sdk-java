@@ -16,6 +16,9 @@
   | Filter class | `new LlamaGuardFilter().config(LlamaGuard38b.create());` | `new GraniteGuardianFilter().config(GraniteGuardian41.create().categories(GraniteGuardian41Categories.create()));` |
   | Exception accessor | `e.getLlamaGuard38b()` | `e.getGraniteGuardian41()` |
 
+- [OpenAI] Upgraded to API version `5.12.1`. Due to breaking changes in the OpenAI SDK API, migration is needed.
+  Refer to the [migration guide](http://todo.todo) for details.
+
 ### ✨ New Functionality
 
 - [Anthropic] Added `AiCoreAnthropicClient` for `messages()` and `messagesAsync()`.

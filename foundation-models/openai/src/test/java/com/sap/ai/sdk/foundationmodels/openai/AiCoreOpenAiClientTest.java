@@ -122,32 +122,40 @@ class AiCoreOpenAiClientTest {
   }
 
   static void assertRetrieveResponse(@Nonnull final Response response) {
-    assertThat(response.id()).isEqualTo("resp_07bcc4ce7d57e28d006a19115b9848819588503af93015f462");
-    assertThat(response.model().asString()).isEqualTo("gpt-5-2025-08-07-dz-std");
+    assertThat(response.id()).isPresent();
+    assertThat(response.id().orElseThrow())
+        .isEqualTo("resp_07bcc4ce7d57e28d006a19115b9848819588503af93015f462");
+    assertThat(response.model().orElseThrow().asString()).isEqualTo("gpt-5-2025-08-07-dz-std");
     assertThat(response.status()).contains(ResponseStatus.COMPLETED);
     assertThat(response.background()).contains(false);
     assertThat(response.reasoning())
         .hasValueSatisfying(r -> assertThat(r.effort()).contains(ReasoningEffort.MEDIUM));
 
     final var usage = response.usage().orElseThrow();
-    assertThat(usage.inputTokens()).isEqualTo(9L);
-    assertThat(usage.outputTokens()).isEqualTo(120L);
-    assertThat(usage.totalTokens()).isEqualTo(129L);
+    assertThat(usage.inputTokens().orElse(0L)).isEqualTo(9L);
+    assertThat(usage.outputTokens().orElse(0L)).isEqualTo(120L);
+    assertThat(usage.totalTokens().orElse(0L)).isEqualTo(129L);
 
-    final var output = response.output();
+    assertThat(response.output()).isPresent();
+    final var output = response.output().orElseThrow();
     assertThat(output).isNotNull();
     final var item1 = output.get(0);
     assertThat(item1.isReasoning()).isTrue();
     final var item2 = output.get(1);
     assertThat(item2.isMessage()).isTrue();
+    assertThat(item2.asMessage().content()).isPresent();
     assertThat(item2.asMessage().content()).isNotEmpty();
-    final ResponseOutputMessage.Content content = item2.asMessage().content().get(0);
+    final ResponseOutputMessage.Content content = item2.asMessage().content().orElseThrow().get(0);
     assertThat(content.isOutputText()).isTrue();
-    assertThat(content.asOutputText().text()).isEqualTo("Hi! How can I help you today?");
+    assertThat(content.asOutputText().text()).isPresent();
+    assertThat(content.asOutputText().text().orElseThrow())
+        .isEqualTo("Hi! How can I help you today?");
   }
 
   static void assertCancelResponse(@Nonnull final Response response) {
-    assertThat(response.id()).isEqualTo("resp_0960af38c651a868006a1911b68a448194b0918d31bfa6f586");
+    assertThat(response.id()).isPresent();
+    assertThat(response.id().orElseThrow())
+        .isEqualTo("resp_0960af38c651a868006a1911b68a448194b0918d31bfa6f586");
     assertThat(response.model().toString()).contains("gpt-5");
     assertThat(response.status()).contains(ResponseStatus.CANCELLED);
     assertThat(response.background()).contains(true);
@@ -157,65 +165,75 @@ class AiCoreOpenAiClientTest {
     assertThat(response.maxOutputTokens()).contains(8000L);
     assertThat(response.usage()).isEmpty();
 
-    assertThat(response.output()).isEmpty();
+    assertThat(response.output().orElseThrow()).isEmpty();
   }
 
   static void assertCreateResponse(@Nonnull final Response response) {
-    assertThat(response.model().asString()).isEqualTo("gpt-5-2025-08-07-dz-std");
+    assertThat(response.model()).isPresent();
+    assertThat(response.model().orElseThrow().asString()).isEqualTo("gpt-5-2025-08-07-dz-std");
     assertThat(response.status()).contains(ResponseStatus.COMPLETED);
     assertThat(response.reasoning())
         .hasValueSatisfying(r -> assertThat(r.effort()).contains(ReasoningEffort.MEDIUM));
 
     final var usage = response.usage().orElseThrow();
-    assertThat(usage.inputTokens()).isEqualTo(13L);
-    assertThat(usage.outputTokens()).isEqualTo(59L);
-    assertThat(usage.totalTokens()).isEqualTo(72L);
+    assertThat(usage.inputTokens().orElse(0L)).isEqualTo(13L);
+    assertThat(usage.outputTokens().orElse(0L)).isEqualTo(59L);
+    assertThat(usage.totalTokens().orElse(0L)).isEqualTo(72L);
 
-    final var output = response.output();
-    assertThat(output).isNotNull();
+    assertThat(response.output()).isPresent();
+    final var output = response.output().orElseThrow();
+
     final var item1 = output.get(0);
     assertThat(item1.isReasoning()).isTrue();
     final var item2 = output.get(1);
     assertThat(item2.isMessage()).isTrue();
-    assertThat(item2.asMessage().content()).isNotEmpty();
-    final ResponseOutputMessage.Content content = item2.asMessage().content().get(0);
+    assertThat(item2.asMessage().content()).isPresent();
+    assertThat(item2.asMessage().content().orElseThrow()).isNotEmpty();
+
+    final ResponseOutputMessage.Content content = item2.asMessage().content().orElseThrow().get(0);
     assertThat(content.isOutputText()).isTrue();
-    assertThat(content.asOutputText().text()).isEqualTo("Paris.");
+    assertThat(content.asOutputText().text().orElseThrow()).isEqualTo("Paris.");
   }
 
   static void assertCreateResponseStreaming(@Nonnull final ResponseStreamEvent event) {
     if (event.isCreated()) {
-      assertThat(event.asCreated().response()).isNotNull();
-      assertThat(event.asCreated().response().model().asString())
+      assertThat(event.asCreated().response()).isPresent();
+      assertThat(event.asCreated().response().orElseThrow().model().orElseThrow().asString())
           .isEqualTo("gpt-5-2025-08-07-dz-std");
-      assertThat(event.asCreated().response().status()).contains(ResponseStatus.IN_PROGRESS);
-      assertThat(event.asCreated().response().reasoning())
+      assertThat(event.asCreated().response().orElseThrow().status())
+          .contains(ResponseStatus.IN_PROGRESS);
+      assertThat(event.asCreated().response().orElseThrow().reasoning())
           .hasValueSatisfying(r -> assertThat(r.effort()).contains(ReasoningEffort.MEDIUM));
     }
 
     if (event.isOutputTextDelta()) {
       final var delta = event.asOutputTextDelta();
-      assertThat(delta.delta()).isNotBlank();
+      assertThat(delta.delta()).isPresent();
+      assertThat(delta.delta().orElseThrow()).isNotBlank();
     }
 
     if (event.isCompleted()) {
-      final var completed = event.asCompleted().response();
+      assertThat(event.asCompleted().response()).isPresent();
+      final var completed = event.asCompleted().response().orElseThrow();
 
       final var usage = completed.usage().orElseThrow();
-      assertThat(usage.inputTokens()).isEqualTo(17L);
-      assertThat(usage.outputTokens()).isEqualTo(195L);
-      assertThat(usage.totalTokens()).isEqualTo(212L);
+      assertThat(usage.inputTokens().orElse(0L)).isEqualTo(17L);
+      assertThat(usage.outputTokens().orElse(0L)).isEqualTo(195L);
+      assertThat(usage.totalTokens().orElse(0L)).isEqualTo(212L);
 
-      final var output = completed.output();
+      assertThat(completed.output()).isPresent();
+      final var output = completed.output().orElseThrow();
       assertThat(output).isNotNull();
       final var item1 = output.get(0);
       assertThat(item1.isReasoning()).isTrue();
       final var item2 = output.get(1);
       assertThat(item2.isMessage()).isTrue();
-      assertThat(item2.asMessage().content()).isNotEmpty();
-      final ResponseOutputMessage.Content content = item2.asMessage().content().get(0);
+      assertThat(item2.asMessage().content()).isPresent();
+      assertThat(item2.asMessage().content().orElseThrow()).isNotEmpty();
+      final ResponseOutputMessage.Content content =
+          item2.asMessage().content().orElseThrow().get(0);
       assertThat(content.isOutputText()).isTrue();
-      assertThat(content.asOutputText().text()).contains("lemonade");
+      assertThat(content.asOutputText().text().orElseThrow()).contains("lemonade");
     }
   }
 }

@@ -87,7 +87,8 @@ public class AiCoreOpenAiResponsesController {
                 .forEach(event ->
                     event
                         .outputTextDelta()
-                        .ifPresent(delta -> OpenAiController.send(emitter, delta.delta())));
+                        .ifPresent(
+                            delta -> OpenAiController.send(emitter, delta.delta().orElseThrow())));
           } finally {
             emitter.complete();
           }
@@ -143,12 +144,12 @@ public class AiCoreOpenAiResponsesController {
 
   @Nonnull
   private static String extractText(@Nonnull final Response response) {
-    return response.output().stream()
+    return response.output().orElseThrow().stream()
         .filter(ResponseOutputItem::isMessage)
         .map(ResponseOutputItem::asMessage)
-        .flatMap(message -> message.content().stream())
+        .flatMap(message -> message.content().orElseThrow().stream())
         .filter(ResponseOutputMessage.Content::isOutputText)
-        .map(text -> text.asOutputText().text())
+        .map(text -> text.asOutputText().text().orElse(""))
         .collect(Collectors.joining());
   }
 }
