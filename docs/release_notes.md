@@ -8,6 +8,12 @@
 
 ### 🔧 Compatibility Notes
 
+- [OpenAI] `AiCoreOpenAiClient` now uses OpenAI Java **5.2.0**. Align explicitly declared OpenAI SDK dependencies to this version and recompile callers. See the [v4-to-v5 migration guide](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/README.md).
+- [OpenAI] For Realtime, ensure you add this dependency to you pom.xml `com.openai:openai-java-runtime`, it remains optional in the AI SDK.
+- [OpenAI] OpenAI SDK model getters now return `Optional<T>`. Use `idOrThrow()`, `outputOrThrow()`, `textOrThrow()`, etc. for required values.
+- [OpenAI] Replace `_additionalProperties()` with `_allProperties()`; the immutable map includes declared fields as well as extensions. Exception `headers()` now returns `Optional<Headers>`; unwrap it before reading header values.
+- [OpenAI] Responses `delete()` now returns a typed deletion result. For wrappers returning `CompletableFuture<Void>`, append `.thenApply(result -> null)`.
+- [OpenAI] For Swagger-annotated structured outputs, explicitly add `swagger-annotations` or `swagger-annotations-jakarta` at compile time and runtime; OpenAI Java no longer supplies these annotations transitively.
 - [Orchestration] `LlamaGuardFilter` is deprecated. Use `GraniteGuardianFilter` instead. Configure categories (`harm`, `violence`, `jailbreak`, `socialBias`, `profanity`, `sexualContent`, `unethicalBehavior`) via `GraniteGuardian41Categories` and retrieve filter details from caught exceptions via `OrchestrationFilterException.getGraniteGuardian41()`.
 
   | Aspect | Before | After |
