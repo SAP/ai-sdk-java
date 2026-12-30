@@ -7,6 +7,7 @@ import com.sap.ai.sdk.core.model.AiModelVersion;
 import com.sap.ai.sdk.foundationmodels.anthropic.AnthropicModel;
 import com.sap.ai.sdk.foundationmodels.openai.OpenAiModel;
 import com.sap.ai.sdk.foundationmodels.rpt.RptModel;
+import com.sap.ai.sdk.foundationmodels.tabpfn.TabPfnModel;
 import com.sap.ai.sdk.orchestration.OrchestrationAiModel;
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -29,11 +30,16 @@ class ScenarioTest {
 
     // Gather AI Core's list of available OpenAI models
     val aiModelList = new ScenarioController().getModels().getResources();
+
     val servedDeprecatedModels = Set.of("o1", "o3-mini", "gpt-4o-mini", "text-embedding-ada-002");
+
+    val internalOnlyModels =
+        Set.of("gpt-6.3-astra-dev-preview", "gpt-6.2-astra-dev-preview", "gpt-6.2-sol-dev-preview");
 
     val availableOpenAiModels =
         aiModelList.stream()
             .filter(model -> model.getExecutableId().equals("azure-openai"))
+            .filter(model -> !internalOnlyModels.contains(model.getModel()))
             .filter(aiModelBaseData -> !servedDeprecatedModels.contains(aiModelBaseData.getModel()))
             .collect(
                 () -> new HashMap<String, Boolean>(),
@@ -78,7 +84,14 @@ class ScenarioTest {
     val aiModelList = new ScenarioController().getModels().getResources();
 
     val internalOnlyModels =
-        Set.of("abap-codestral", "abap-starcoder2-7b", "qwen3.8-27b-dev-preview", "nova-core");
+        Set.of(
+            "abap-codestral",
+            "abap-starcoder2-7b",
+            "qwen3.8-27b-dev-preview",
+            "nova-core",
+            "gpt-6.3-astra-dev-preview",
+            "gpt-6.2-sol-dev-preview",
+            "gpt-6.2-astra-dev-preview");
 
     val servedDeprecatedModels =
         Set.of(
@@ -236,6 +249,50 @@ class ScenarioTest {
     SoftAssertions softly = new SoftAssertions();
     for (val model : availableAnthropicModels.entrySet()) {
       Boolean declaredDeprecated = declaredAnthropicModelList.get(model.getKey());
+      softly
+          .assertThat(declaredDeprecated)
+          .withFailMessage(
+              "%s is deprecated:%s on AI Core but deprecated:%s in AI SDK",
+              model.getKey(), model.getValue(), declaredDeprecated)
+          .isEqualTo(model.getValue());
+    }
+    softly.assertAll();
+  }
+
+  @Test
+  @DisplayName(
+      "Declared TabPFN models must be superset of our AI Core account's available TabPFN models")
+  @SneakyThrows
+  void tabPfnModelAvailability() {
+
+    // Gather AI Core's list of available TabPFN models
+    val aiModelList = new ScenarioController().getModels().getResources();
+
+    val availableTabPfnModels =
+        aiModelList.stream()
+            .filter(model -> model.getModel().contains("tabpfn"))
+            .collect(
+                () -> new HashMap<String, Boolean>(),
+                (list, model) -> list.put(model.getModel(), isDeprecated(model)),
+                HashMap::putAll);
+
+    // Gather our declared TabPFN models
+    Field[] declaredFields = TabPfnModel.class.getFields();
+
+    HashMap<String, Boolean> declaredTabPfnModelList = new HashMap<>();
+    for (Field field : declaredFields) {
+      if (field.getType().equals(TabPfnModel.class)) {
+        declaredTabPfnModelList.put(
+            ((TabPfnModel) field.get(null)).name(), field.isAnnotationPresent(Deprecated.class));
+      }
+    }
+
+    // Assert that the declared TabPFN models are a superset of what AI Core serves
+    assertThat(declaredTabPfnModelList.keySet()).containsAll(availableTabPfnModels.keySet());
+
+    SoftAssertions softly = new SoftAssertions();
+    for (val model : availableTabPfnModels.entrySet()) {
+      Boolean declaredDeprecated = declaredTabPfnModelList.get(model.getKey());
       softly
           .assertThat(declaredDeprecated)
           .withFailMessage(

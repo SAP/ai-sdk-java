@@ -95,6 +95,18 @@ public class OrchestrationAiModel {
   public static final OrchestrationAiModel CLAUDE_4_8_OPUS =
       new OrchestrationAiModel("anthropic--claude-4.8-opus");
 
+  /** Anthropic Claude 5.5 Haiku model. */
+  public static final OrchestrationAiModel CLAUDE_5_5_HAIKU =
+      new OrchestrationAiModel("anthropic--claude-5.5-haiku");
+
+  /** Anthropic Claude 5.5 Sonnet model. */
+  public static final OrchestrationAiModel CLAUDE_5_5_SONNET =
+      new OrchestrationAiModel("anthropic--claude-5.5-sonnet");
+
+  /** Anthropic Claude 5.5 Opus model. */
+  public static final OrchestrationAiModel CLAUDE_5_5_OPUS =
+      new OrchestrationAiModel("anthropic--claude-5.5-opus");
+
   /** Amazon Nova Pro model. */
   public static final OrchestrationAiModel NOVA_PRO = new OrchestrationAiModel("amazon--nova-pro");
 
@@ -173,6 +185,9 @@ public class OrchestrationAiModel {
   /** Azure OpenAI GPT-6.1-sol model. */
   public static final OrchestrationAiModel GPT_61_SOL = new OrchestrationAiModel("gpt-6.1-sol");
 
+  /** Azure OpenAI GPT-6.1-terra model. */
+  public static final OrchestrationAiModel GPT_61_TERRA = new OrchestrationAiModel("gpt-6.1-terra");
+
   /** Google Cloud Platform Gemini 2.5 Flash model. */
   public static final OrchestrationAiModel GEMINI_2_5_FLASH =
       new OrchestrationAiModel("gemini-2.5-flash");
@@ -208,6 +223,22 @@ public class OrchestrationAiModel {
   /** Google Cloud Platform Gemini 3.8 Flash model. */
   public static final OrchestrationAiModel GEMINI_3_8_FLASH =
       new OrchestrationAiModel("gemini-3.8-flash");
+
+  /** Google Cloud Platform Gemini 4 Hydrogen model. */
+  public static final OrchestrationAiModel GEMINI_4_HYDROGEN =
+      new OrchestrationAiModel("gemini-4-hydrogen");
+
+  /** Google Cloud Platform Gemini 4 Carbon model. */
+  public static final OrchestrationAiModel GEMINI_4_CARBON =
+      new OrchestrationAiModel("gemini-4-carbon");
+
+  /** Google Cloud Platform Gemini 4 Neon model. */
+  public static final OrchestrationAiModel GEMINI_4_NEON =
+      new OrchestrationAiModel("gemini-4-neon");
+
+  /** Google Cloud Platform Gemini 4 Argon model. */
+  public static final OrchestrationAiModel GEMINI_4_ARGON =
+      new OrchestrationAiModel("gemini-4-argon");
 
   /** Perplexity AI Sonar model. */
   public static final OrchestrationAiModel SONAR = new OrchestrationAiModel("sonar");

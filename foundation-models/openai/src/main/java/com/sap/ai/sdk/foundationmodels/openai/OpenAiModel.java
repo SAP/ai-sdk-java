@@ -90,6 +90,9 @@ public record OpenAiModel(@Nonnull String name, @Nullable String version) implem
   /** Azure OpenAI GPT-6.1-sol model. */
   public static final OpenAiModel GPT_61_SOL = new OpenAiModel("gpt-6.1-sol", null);
 
+  /** Azure OpenAI GPT-6.1-terra model. */
+  public static final OpenAiModel GPT_61_TERRA = new OpenAiModel("gpt-6.1-terra", null);
+
   /**
    * Create a new instance of OpenAiModel with the provided version.
    *

@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
@@ -153,30 +154,6 @@ class OrchestrationTest {
             res.getTokenUsage().getPromptTokensDetails().getCachedTokens());
     assertThat(readFromCacheOrJustCached)
         .isCloseTo(PROMPT_FIXTURE_LENGTH_TOKENS, withinPercentage(5));
-  }
-
-  @Test
-  void testPromptCachingIgnoredForShortInput() {
-    val template =
-        PromptTemplate.create(
-            new UserMessage(
-                "Recent developments in production automation and robotics are spectacular",
-                new CacheControl("5m")),
-            new UserMessage(
-                "Will we see advanced home robots like cooking humanoids in foreseeable future?"));
-    val cfgCacheSupportingModel = new OrchestrationModuleConfig(CLAUDE_4_6_SONNET);
-    val res =
-        new OrchestrationClient()
-            .chatCompletion()
-            .config(cfgCacheSupportingModel)
-            .promptTemplate(template)
-            .execute();
-
-    val readFromCacheOrJustCached =
-        Math.max(
-            res.getTokenUsage().getPromptTokensDetails().getCacheCreationTokens(),
-            res.getTokenUsage().getPromptTokensDetails().getCachedTokens());
-    assertThat(readFromCacheOrJustCached).isEqualTo(0);
   }
 
   @Test
@@ -339,6 +316,7 @@ class OrchestrationTest {
 
   @Test
   @DisabledIfSystemProperty(named = "aicore.landscape", matches = "production")
+  @Disabled("Disabled until sharepoint instance is set up again.")
   void testGroundingSharepoint() {
     assertThat(System.getProperty("aicore.landscape")).isNotEqualTo("production");
     var response = service.groundingSharepoint("What is the secret for the AI SDK e2e test?");

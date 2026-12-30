@@ -15,8 +15,11 @@ import com.sap.ai.sdk.core.model.AiParameterArgumentBinding;
 import org.junit.jupiter.api.Test;
 
 class DeploymentTest {
-  /** Java end-to-end test specific configuration ID. "name":"config-java-e2e-test-gpt-5" */
-  public static final String CONFIG_ID = "c9311361-d8dc-440a-9c9a-7ecd8eea5f88";
+  /**
+   * Java end-to-end test specific configuration ID. "name":"config-java-e2e-test-gpt-5". DO NOT
+   * CHANGE! Otherwise, the createDelete test below will fail.
+   */
+  public static final String CONFIG_ID = "e88f7dba-fd9c-4068-ab18-3306f2aa46bd";
 
   /**
    * Manual execution to create a new config for a new model when the current model gets deprecated.

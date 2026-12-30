@@ -26,9 +26,12 @@
 
 - [Anthropic] Added `AiCoreAnthropicClient` for `messages()` and `messagesAsync()`.
 - [Orchestration] The Spring AI integration now supports SDK prompt templates via `OrchestrationChatOptions.mutate().promptTemplate(...)`, accepting both a local `PromptTemplate` (with input parameters, defaults, and JSON schema response) and a `PromptTemplate.reference()` to a template stored in the prompt registry.
+- [TabPFN] Added `TabPFN` foundation models support (classification and regression of tabular data).
 - [Orchestration] Added `GraniteGuardianFilter` for input and output content filtering using IBM Granite Guardian 4.1.
 - [Tabular AI Orchestration] Added `TabularOrchestrationClient` in `com.sap.ai.sdk:tabular-orchestration` for tabular predictions. Currently in beta, unstable.
 - [Context Registry] Added `ContextRegistryClient` in `com.sap.ai.sdk:context-registry` for setting up tabular predictions.
+- [Orchestration] Added `CLAUDE_5_5_HAIKU`, `CLAUDE_5_5_SONNET`, `CLAUDE_5_5_OPUS`, `GPT_61_TERRA`, `GEMINI_4_HYDROGEN`, `GEMINI_4_CARBON`, `GEMINI_4_NEON`, and `GEMINI_4_ARGON` to model list in `OrchestrationAiModel`.
+- [OpenAI] Added `GPT_61_TERRA` to model list in `OpenAiModel`.
 
 ### 📈 Improvements
 
@@ -36,4 +39,5 @@
 
 ### 🐛 Fixed Issues
 
--
+- [Orchestration] The `cache_control` parameter is passed through also for models that do not explicitly support prompt caching, enabling prompt caching on custom models.
+- [Orchestration] The `cache_control` parameter is not removed from requests that have few expected tokens anymore.
