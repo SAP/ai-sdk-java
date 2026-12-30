@@ -2543,16 +2543,29 @@ components:
         - after_last_role
       properties:
         after_last_role:
-          type: string
-          description: >
-            Filter all messages after the last message with this role in the combined
-            message list. If no message is scoped after applying this filter, then the filter is skipped.
-          enum:
-            - system
-            - user
-            - assistant
-            - developer
-            - tool
+          $ref: "#/components/schemas/AfterLastRole"
+
+    AfterLastRole:
+      description: >
+        Filter all messages after the last message with this role in the combined
+        message list. When given a list, roles are tried in order and the first role
+        present in the combined message list is the boundary. If no message is scoped
+        after applying this filter, then the filter is skipped.
+      oneOf:
+        - $ref: "#/components/schemas/AfterLastRoleEnum"
+        - type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/AfterLastRoleEnum"
+
+    AfterLastRoleEnum:
+      type: string
+      enum:
+        - system
+        - user
+        - assistant
+        - developer
+        - tool
 
     LastMessagesTargetSelector:
       type: object
