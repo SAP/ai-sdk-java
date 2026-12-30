@@ -55,7 +55,11 @@ public class AiCoreOpenAiService {
   @Nonnull
   public StreamResponse<ResponseStreamEvent> createStreamingResponse(@Nonnull final String input) {
     val params =
-        ResponseCreateParams.builder().input(input).model(ChatModel.GPT_6_LUNA).store(false).build();
+        ResponseCreateParams.builder()
+            .input(input)
+            .model(ChatModel.GPT_6_LUNA)
+            .store(false)
+            .build();
     return RESPONSE_CLIENT.createStreaming(params);
   }
 
