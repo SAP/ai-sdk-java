@@ -54,7 +54,7 @@
   </distributionManagement>
 
   <properties>
-    <anthropic-sdk.version>3.25.0</anthropic-sdk.version>
+    <anthropic-sdk.version>3.27.0</anthropic-sdk.version>
     <project.rootdir>${project.basedir}</project.rootdir>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
